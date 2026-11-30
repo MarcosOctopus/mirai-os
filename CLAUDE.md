@@ -8,7 +8,10 @@
 - **3D Engine:** Three.js + @react-three/fiber + @react-three/drei
 - **Build:** `npm run build`
 - **Server:** `node node_modules/.bin/next start -p 3333`
-- **Deploy URL:** app.miraitohope.com (Caddy reverse proxy)
+- **Deploy URL:** app.miraiassistant.com (Caddy reverse proxy)
+  ⚠️ **O canônico é `app.miraiassistant.com`** (corrigido 30/11/2026 pelo dono). `app.miraitohope.com`
+  responde por aliasing, mas NÃO é o endereço do produto — e já deu 404/403 intermitente. Conferir
+  sempre no domínio canônico.
 
 ## Vision
 MIRAI OS is NOT a chatbot or dashboard. It is a **cognitive operating system** — the visual presence of an artificial intelligence named Mirai.
