@@ -134,6 +134,10 @@ const SECUNDARIO: Item[] = [
   // caminho até ela (dono, 19/11/2026: "pra mim tem que aparecer").
   { label: "Visibilidade", href: "/admin/visibilidade", icone: <IconeOlho />, soDono: true },
   { label: "Explorar", href: "/explorar", icone: <IconeBusca /> },
+  // ONBOARDING DA ARCA (30/11/2026): "ativar a conta" precisa de porta fixa, não
+  // só de um primeiro login. Quem pulou, volta por aqui; quem já ativou, usa
+  // como manual de como ligar no Claude/ChatGPT.
+  { label: "Primeiros passos", href: "/boas-vindas", icone: <IconeCamadas /> },
   { label: "Sistema", href: "/system", icone: <IconeSistema />, soDono: true },
 ];
 
