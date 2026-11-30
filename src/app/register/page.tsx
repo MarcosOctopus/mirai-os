@@ -56,7 +56,10 @@ export default function RegisterPage() {
         throw new Error(traduzido)
       }
       // O cookie já vem assinado pela API; basta entrar no app.
-      router.push("/dashboard")
+      // Conta NOVA entra pelos primeiros passos (30/11/2026): é o momento de
+      // ativar a conta e ligar a Arca no agente da pessoa. Quem já tem conta
+      // continua indo direto pelo /login.
+      router.push("/boas-vindas")
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Ocorreu um erro inesperado")
     } finally {
