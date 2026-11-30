@@ -121,11 +121,11 @@ export const CATALOGO: Integracao[] = [
     cor: "#f16e1d",
     site: "https://saaso.miraitohope.com",
     destaque: true,
-    /* FORA DO AR (30/11/2026, pedido do dono): o CRM não é mais aberto a todos.
-       Lista VAZIA = ninguém vê, nem o dono. Para liberar alguém, coloque o e-mail
-       da pessoa aqui (minúsculo) — e aí ele volta a aparecer só para essa pessoa.
-       Ex.: restritoA: ["fulano@empresa.com"] */
-    restritoA: [],
+    /* SÓ O DONO, POR ENQUANTO (30/11/2026): o CRM não é aberto a todos. A lista
+       tem as DUAS contas do Marcos — dono (gmail) e a de trabalho (speach).
+       Para liberar mais alguém, é só somar o e-mail (minúsculo). Lista VAZIA
+       deixaria fora do ar para todos, inclusive ele. */
+    restritoA: ["marcospaulonascimentoguimaraes@gmail.com", "marcos@speach.studio"],
   },
   {
     id: "arca",
