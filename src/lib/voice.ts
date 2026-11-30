@@ -212,6 +212,15 @@ export async function speak(text: string, onEnd?: () => void): Promise<void> {
   if (!cleanText) { onEnd?.(); return; }
 
   const segments = splitSpeechChunks(cleanText, TTS_CHUNK_LIMIT);
+  // PRIMEIRO BLOCO CURTO (medido 27/11/2026): o áudio só começa quando o primeiro
+  // trecho chega. Bloco de 450 caracteres espera a síntese inteira; uma frase de
+  // ~90 caracteres volta em ~0,33s. O resto segue nos blocos normais, em paralelo.
+  if (segments.length > 0 && segments[0].length > 140) {
+    const frases = segments[0].split(/(?<=[.!?])\s+/).filter(Boolean);
+    if (frases.length > 1 && frases[0].length <= 200) {
+      segments.splice(0, 1, frases[0], frases.slice(1).join(" "));
+    }
+  }
   const audioQueue = segments.map((segment) => fetchTtsSegment(segment));
 
   for (let i = 0; i < segments.length; i++) {

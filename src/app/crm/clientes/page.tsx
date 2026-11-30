@@ -267,7 +267,7 @@ export default function ClientesPage() {
         }),
       });
       const corpo = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(corpo?.error || `a rota respondeu ${r.status}`);
+      if (!r.ok) throw new Error(corpo?.error || corpo?.detail || `a rota respondeu ${r.status}`);
       setRecado({ tipo: "ok", texto: "Cliente entrou. O convite sai no próximo acesso dele." });
       setNovoEmail("");
       setNovoNome("");

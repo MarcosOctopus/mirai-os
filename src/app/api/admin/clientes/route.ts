@@ -323,9 +323,40 @@ export async function POST(req: NextRequest) {
   if (nome) body.nome = nome;
   const plano = String(corpo.plano || "").trim();
   if (plano) body.plano = plano;
-  const papel = String(corpo.papel || "").trim();
-  if (papel) body.role = papel;
+  // PAPEL: a tela fala portugues ("dono", "admin", "membro") e a identidade so
+  // aceita owner/admin/member. Sem esta traducao o cliente NUNCA nascia:
+  // a identidade respondia 422 "papel invalido: dono" (medido 27/11/2026).
+  const papel = String(corpo.papel || "").trim().toLowerCase();
+  if (papel) {
+    const PAPEL_PARA_ROLE: Record<string, string> = {
+      dono: "owner",
+      proprietario: "owner",
+      owner: "owner",
+      admin: "admin",
+      administrador: "admin",
+      membro: "member",
+      member: "member",
+    };
+    const role = PAPEL_PARA_ROLE[papel];
+    if (!role) {
+      return NextResponse.json({ error: `papel inválido: ${papel}` }, { status: 400 });
+    }
+    body.role = role;
+  }
 
   const r = await chamarPlanoDeControle("/v1/admin/organizacoes", { method: "POST", body });
+  // O plano de controle explica o motivo em `detail` (FastAPI). Repassar isso como
+  // `error` e o que faz a tela mostrar "papel inválido: dono" em vez de
+  // "a rota respondeu 422" -- erro opaco custou uma tarde de diagnostico.
+  const cru = (r.corpo || {}) as Record<string, unknown>;
+  if (r.status >= 400 && !cru.error) {
+    const detalhe = cru.detail ?? cru.message;
+    const texto = typeof detalhe === "string"
+      ? detalhe
+      : detalhe
+        ? JSON.stringify(detalhe)
+        : `a rota respondeu ${r.status}`;
+    return NextResponse.json({ error: texto }, { status: r.status });
+  }
   return NextResponse.json(r.corpo as any, { status: r.status });
 }
