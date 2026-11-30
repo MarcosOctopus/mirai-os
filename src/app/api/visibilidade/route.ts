@@ -30,15 +30,43 @@ export async function POST(req: NextRequest) {
   const trava = await exigirDono(req);
   if (!trava.ok) return trava.resposta;
 
-  let corpo: { href?: string; estado?: string };
+  let corpo: { href?: string; estado?: string; itens?: Record<string, string> };
   try {
     corpo = await req.json();
   } catch {
     return NextResponse.json({ erro: "corpo inválido" }, { status: 400 });
   }
+
+  const VALIDOS: Estado[] = ["publico", "em_breve", "oculto"];
+
+  // ── MODO LOTE (30/11/2026) ────────────────────────────────────────────────
+  // A tela do admin ganhou ações de grupo ("tudo em breve"), e fazer 20 POSTs
+  // para uma decisão só deixava a lista no meio do caminho se um falhasse.
+  // Aqui valida TUDO antes de gravar: ou aplica o lote inteiro, ou nada.
+  if (corpo.itens && typeof corpo.itens === "object") {
+    const pares = Object.entries(corpo.itens).map(([h, e]) => [h.trim(), e as Estado] as const);
+    if (!pares.length) {
+      return NextResponse.json({ erro: "nenhum item no lote" }, { status: 400 });
+    }
+    const ruim = pares.find(([h, e]) => !h || !VALIDOS.includes(e));
+    if (ruim) {
+      return NextResponse.json(
+        { erro: `item inválido no lote: ${ruim[0] || "(sem href)"} → ${String(ruim[1])}` },
+        { status: 400 },
+      );
+    }
+    try {
+      let mapa = estados();
+      for (const [h, e] of pares) mapa = gravar(h, e);
+      return NextResponse.json({ ok: true, mapa, aplicados: pares.length });
+    } catch (e) {
+      return NextResponse.json({ erro: (e as Error).message }, { status: 400 });
+    }
+  }
+
   const href = (corpo.href || "").trim();
   const estado = corpo.estado as Estado;
-  if (!href || !["publico", "em_breve", "oculto"].includes(estado)) {
+  if (!href || !VALIDOS.includes(estado)) {
     return NextResponse.json({ erro: "href e estado (publico|em_breve|oculto) obrigatórios" }, { status: 400 });
   }
   try {
