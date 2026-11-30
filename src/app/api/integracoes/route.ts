@@ -32,7 +32,7 @@ import {
   semSegredo,
 } from "@/lib/integracoes";
 import type { Integracao } from "@/lib/integracoes";
-import { CATALOGO } from "@/lib/integracoes/catalogo";
+import { CATALOGO, catalogoVisivelPara } from "@/lib/integracoes/catalogo";
 import { configurado as githubConfigurado } from "@/lib/github-oauth";
 import { provedorDaPonte } from "@/lib/ponte-provedores";
 import { saasoValidarCredencial } from "@/lib/saaso";
@@ -49,12 +49,12 @@ export const dynamic = "force-dynamic";
  * que impede o botão mentir: a tela só mostra "conectar" onde há caminho real;
  * onde não há, mostra "indisponível" com o motivo. Nunca um clique vazio.
  */
-function prontidao(): Record<string, { pronta: boolean; motivo?: string }> {
+function prontidao(catalogo = CATALOGO): Record<string, { pronta: boolean; motivo?: string }> {
   const google = Boolean(
     (process.env.GOOGLE_CLIENT_ID || "").trim() && (process.env.GOOGLE_CLIENT_SECRET || "").trim(),
   );
   const mapa: Record<string, { pronta: boolean; motivo?: string }> = {};
-  for (const i of CATALOGO) {
+  for (const i of catalogo) {
     if (
       i.oauthPath === "/api/auth/drive" ||
       i.oauthPath === "/api/auth/youtube" ||
@@ -195,7 +195,7 @@ export async function GET(req: NextRequest) {
     minhas,
     daEmpresa,
     tipos: TIPOS_SUPORTADOS,
-    prontidao: prontidao(),
+    prontidao: prontidao(catalogoVisivelPara(conta.email)),
   });
 }
 

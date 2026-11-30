@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { exigirConta } from "@/lib/orgs";
 import { escopoPessoal, escoposDaConta } from "@/lib/escopos";
 import { lerCofre } from "@/lib/cofre-escopo";
-import { CATALOGO, estaLigada } from "@/lib/integracoes/catalogo";
+import { CATALOGO, catalogoVisivelPara, estaLigada } from "@/lib/integracoes/catalogo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
       return {
         id: e.id,
         nome: e.nome,
-        ligadas: CATALOGO.filter((i) => estaLigada(i, cofre)).map((i) => i.id),
+        ligadas: catalogoVisivelPara(g.conta.email).filter((i) => estaLigada(i, cofre)).map((i) => i.id),
       };
     });
 

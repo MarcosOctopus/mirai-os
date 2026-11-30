@@ -30,7 +30,7 @@ import Shell from "@/components/dash/Shell";
 import { Vazio } from "@/components/dash/kit";
 import { IconePlug } from "@/components/dash/icons";
 import { ARTES_CARD, A, CardIntegracao } from "@/components/dash/integracao-cards";
-import { CATALOGO, CATEGORIAS, type Integracao } from "@/lib/integracoes/catalogo";
+import { CATALOGO, CATEGORIAS, catalogoVisivelPara, type Integracao } from "@/lib/integracoes/catalogo";
 import {
   estaConectadaNaConta,
   linhaDaContaEm,
@@ -97,6 +97,13 @@ export default function TodasIntegracoesPage() {
   }, [carregar]);
 
   const config = usuario?.platform_config ?? {};
+
+
+  /* O catálogo JÁ RECORTADO por quem está logado (30/11/2026) — mesma regra
+
+     da Synapse, para as duas telas nunca discordarem. */
+
+  const catalogo = useMemo(() => catalogoVisivelPara(usuario?.email), [usuario?.email]);
   const estaConectada = useCallback(
     (i: Integracao): boolean => estaConectadaNaConta(i, { saasoAoVivo, linhas, config }),
     [saasoAoVivo, linhas, config],
@@ -105,7 +112,7 @@ export default function TodasIntegracoesPage() {
 
   const filtradas = useMemo(() => {
     const termo = busca.trim().toLowerCase();
-    return CATALOGO.filter((i) => {
+    return catalogo.filter((i) => {
       if (categoria !== "todas" && i.categoria !== categoria) return false;
       if (soSemConexao && estaConectada(i)) return false;
       if (!termo) return true;
@@ -113,7 +120,7 @@ export default function TodasIntegracoesPage() {
     });
   }, [categoria, busca, soSemConexao, estaConectada]);
 
-  const ligadas = useMemo(() => CATALOGO.filter((i) => estaConectada(i)).length, [estaConectada]);
+  const ligadas = useMemo(() => catalogo.filter((i) => estaConectada(i)).length, [estaConectada]);
 
   /* O clique leva à Synapse com o produto aberto — lá vive o popup e o fluxo. */
   const abrir = useCallback(
@@ -140,7 +147,7 @@ export default function TodasIntegracoesPage() {
         <div className="flex flex-wrap items-center gap-5">
           <h2 className="text-[20px] font-bold text-dash-fg">Todas as integrações</h2>
           <span data-grade-contagem className="text-[13px] text-dash-muted">
-            {filtradas.length} de {CATALOGO.length} · {ligadas} conectada(s)
+            {filtradas.length} de {catalogo.length} · {ligadas} conectada(s)
           </span>
           <div className="ml-auto flex flex-wrap items-center gap-3">
             <label className="hidden h-[30px] w-[209px] items-center rounded-full bg-dash-side px-4 md:flex">

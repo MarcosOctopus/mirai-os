@@ -71,6 +71,7 @@ import { IconeCadeado, IconeFechar, IconePlug } from "@/components/dash/icons";
 import { VIDRO } from "@/lib/vidro";
 import {
   CATALOGO,
+  catalogoVisivelPara,
   CATEGORIAS,
   COR_PADRAO_CARD,
   quandoLigou,
@@ -1002,6 +1003,11 @@ function ModalProduto({
 
 export default function IntegracoesPage() {
   const [user, setUser] = useState<User | null>(null);
+
+  /* O catálogo JÁ RECORTADO por quem está logado (30/11/2026). Toda contagem,
+     filtro e busca desta tela saem daqui — nunca de CATALOGO — senão a tela
+     anuncia um número e mostra outro. */
+  const catalogo = useMemo(() => catalogoVisivelPara(user?.email), [user?.email]);
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
   const [carregando, setCarregando] = useState(true);
@@ -1149,7 +1155,7 @@ export default function IntegracoesPage() {
     void a;
     const id = q.get("produto");
     if (id) {
-      const item = CATALOGO.find((i) => i.id === id);
+      const item = catalogo.find((i) => i.id === id);
       if (item) setProduto(item);
     }
     /* Voltando do consentimento do GitHub (dono, 13/10/2026): a conexão é da
@@ -1187,7 +1193,7 @@ export default function IntegracoesPage() {
      conectado. Nada de botão de filtro decorativo. */
   const filtradas = useMemo(() => {
     const termo = busca.trim().toLowerCase();
-    return CATALOGO.filter((i) => {
+    return catalogo.filter((i) => {
       if (categoria !== "todas" && i.categoria !== categoria) return false;
       if (soSemConexao && estaConectadaDaConta(i)) return false;
       if (!termo) return true;
@@ -1202,7 +1208,7 @@ export default function IntegracoesPage() {
 
   /* A tabela "Minhas integrações" usa a MESMA função — nada de uma segunda
      regra de "o que está ligado". */
-  const ligadas = useMemo(() => CATALOGO.filter((i) => estaConectadaDaConta(i)), [estaConectadaDaConta]);
+  const ligadas = useMemo(() => catalogo.filter((i) => estaConectadaDaConta(i)), [estaConectadaDaConta]);
 
   /* "Desde" também sai da fonte certa: o CRM da linha da conta, o resto do cofre. */
   const desde = useCallback(
@@ -1216,7 +1222,7 @@ export default function IntegracoesPage() {
     [linhaDaConta, config],
   );
 
-  const destaques = useMemo(() => CATALOGO.filter((i) => i.destaque), []);
+  const destaques = useMemo(() => catalogo.filter((i) => i.destaque), []);
 
   /* Prontidão de cada item — vem do servidor (depende de env que a tela não vê).
      Sem mapa (ex.: a rota falhou), assume-se pronta: o caminho normal costuma
@@ -1283,7 +1289,7 @@ export default function IntegracoesPage() {
      era exatamente o que o dono via na tela. */
   const conectarCrm = useCallback(() => {
     setProduto(null);
-    const crm = CATALOGO.find((i) => ehCrm(i));
+    const crm = catalogo.find((i) => ehCrm(i));
     if (!crm?.site) {
       setAviso("O CRM ainda não tem endereço configurado neste servidor.");
       return;
@@ -1387,7 +1393,7 @@ export default function IntegracoesPage() {
         <div className="flex flex-wrap items-center gap-5">
           <h2 className="text-[20px] font-bold text-dash-fg">Integrações</h2>
           <span data-catalogo-contagem className="text-[13px] text-dash-muted">
-            {`${filtradas.length} de ${CATALOGO.length}`}
+            {`${filtradas.length} de ${catalogo.length}`}
           </span>
           {/* busca, filtro e o atalho da GRADE completa, todos juntos no canto
               direito — o "Ver todas" fica AO LADO DA BUSCA (pedido do dono,
@@ -1421,7 +1427,7 @@ export default function IntegracoesPage() {
               title="Ver o catálogo inteiro em grade"
               className="rounded-[10px] border border-dash-hair/12 px-4 py-2 text-[12px] text-dash-muted transition hover:text-dash-fg"
             >
-              Ver todas as integrações ({CATALOGO.length})
+              Ver todas as integrações ({catalogo.length})
             </Link>
           </div>
         </div>

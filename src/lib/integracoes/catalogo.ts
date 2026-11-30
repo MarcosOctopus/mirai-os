@@ -49,6 +49,12 @@ export type Integracao = {
   cor?: string;
   /** tipo mcp: onde a integração é feita (abre em nova aba). Sem site = ainda sem destino. */
   site?: string;
+  /** QUEM PODE VER este item (30/11/2026). Ausente = todos (padrão de sempre).
+   *  Lista VAZIA = fora do ar para todos, inclusive o dono — é o jeito de tirar
+   *  um produto do catálogo sem apagar a definição dele.
+   *  Preenchida = só para os e-mails listados (minúsculos). Comparada com o
+   *  e-mail da SESSÃO (`/api/auth/me`), não com o que o cliente manda. */
+  restritoA?: string[];
   /** tipo api: campos do popup. */
   campos?: CampoIntegracao[];
   /** api via OAuth (Drive/YouTube): o clique abre esta rota, não o popup. */
@@ -81,6 +87,25 @@ const CAMPOS_CHAVE: CampoIntegracao[] = [
   { chave: "key", rotulo: "API key", tipo: "senha", dica: "cole a chave da conta" },
 ];
 
+/** O catálogo como ESTA pessoa pode ver (30/11/2026).
+ *
+ *  Item SEM `restritoA` é de todos, como sempre foi. Item COM lista só aparece
+ *  para quem está nela — e lista vazia é produto FORA DO AR para todo mundo.
+ *
+ *  A comparação é com o e-mail da SESSÃO (`/api/auth/me`), nunca com parâmetro
+ *  que o navegador mande: quem decide é o servidor, não a tela.
+ *
+ *  Uso nas telas: `const catalogo = catalogoVisivelPara(user?.email)`. Toda
+ *  contagem e todo filtro devem sair de `catalogo`, não de `CATALOGO` — senão a
+ *  tela promete "21 integrações" e mostra 20.
+ */
+export function catalogoVisivelPara(email?: string | null): Integracao[] {
+  const quem = (email || "").trim().toLowerCase();
+  return CATALOGO.filter(
+    (i) => !i.restritoA || (quem !== "" && i.restritoA.includes(quem)),
+  );
+}
+
 export const CATALOGO: Integracao[] = [
   /* ── Mirai (produtos ligados por MCP) ──────────────────────────────── */
   {
@@ -96,6 +121,11 @@ export const CATALOGO: Integracao[] = [
     cor: "#f16e1d",
     site: "https://saaso.miraitohope.com",
     destaque: true,
+    /* FORA DO AR (30/11/2026, pedido do dono): o CRM não é mais aberto a todos.
+       Lista VAZIA = ninguém vê, nem o dono. Para liberar alguém, coloque o e-mail
+       da pessoa aqui (minúsculo) — e aí ele volta a aparecer só para essa pessoa.
+       Ex.: restritoA: ["fulano@empresa.com"] */
+    restritoA: [],
   },
   {
     id: "arca",
