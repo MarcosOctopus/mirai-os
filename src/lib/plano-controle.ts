@@ -1,3 +1,5 @@
+import { appendFileSync } from "node:fs";
+
 /**
  * Cliente SERVER-SIDE do plano de controle (servico de identidade).
  *
@@ -79,6 +81,7 @@ export async function chamarPlanoDeControle(
   // Escrita que falhou volta como falha — quem decide repetir e quem chamou.
   const tentativas = metodo === "GET" ? 3 : 1;
   let ultimoErro = "";
+  let ultimaCausa = "";
 
   for (let t = 1; t <= tentativas; t++) {
     try {
@@ -100,11 +103,38 @@ export async function chamarPlanoDeControle(
       }
       return { status: res.status, corpo };
     } catch (e) {
-      ultimoErro = e instanceof Error ? e.message : "falha de rede";
+      const erro = e as Error & { cause?: { code?: string; message?: string } };
+      ultimoErro = erro.message;
+      ultimaCausa = erro.cause?.code || erro.cause?.message || "";
+      // REGISTRO DE FALHA (01/12/2026): duas teorias minhas cairam por terra
+      // (janela de deploy e rede intermitente — a sonda deu 100/100 a 28ms).
+      // Sem o erro cru, so resta adivinhar. Com ele, se o dono vir o aviso de
+      // novo, o arquivo diz exatamente o que o fetch tentou e por que falhou.
+      try {
+        appendFileSync(
+          process.env.MIRAI_DIAG_LOG || "/opt/data/mirai-app-data/diagnostico-plano.log",
+          `${new Date().toISOString()} ${JSON.stringify({
+            url,
+            metodo,
+            tentativa: t,
+            de: tentativas,
+            erro: erro.message,
+            causa: erro.cause?.code || null,
+            causa_msg: erro.cause?.message ? String(erro.cause.message).slice(0, 180) : null,
+          })}\n`,
+        );
+      } catch {
+        // log que falha nao pode derrubar a chamada
+      }
       if (t < tentativas) await new Promise((r) => setTimeout(r, t === 1 ? 400 : 1200));
     }
   }
-  return { status: 502, corpo: { error: `plano de controle inacessivel: ${ultimoErro}` } };
+  return {
+    status: 502,
+    corpo: {
+      error: `plano de controle inacessivel: ${ultimoErro}${ultimaCausa ? ` (${ultimaCausa})` : ""}`,
+    },
+  };
 }
 
 // ─── Capacidades de um tenant (porteira do Arquiteto e afins) ─────────────
