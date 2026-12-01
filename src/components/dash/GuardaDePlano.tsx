@@ -18,10 +18,12 @@
  * que a pessoa veja. O fluxo que ele pediu era impossível de acontecer.
  *
  * Duas correções:
- *   1. TELAS ISENTAS: as boas-vindas, a Arca e o resgate NÃO são portas de
- *      compra — são o caminho de entrada e de ativação. Ficar fora da guarda.
- *      Sem isentar o RESGATE, um cupom de 100% seria inútil: a pessoa digita o
- *      código e é expulsa para a página de preços.
+ *   1. TELAS ISENTAS: as boas-vindas e a Arca NÃO são portas de compra — são o
+ *      caminho de entrada e de ativação. Ficam fora da guarda.
+ *      (A isenção do RESGATE saiu em 01/12/2026, quando as páginas de cupom
+ *      foram removidas do front a pedido do dono. Se o resgate voltar, ele
+ *      precisa entrar nesta lista de novo — senão o cupom é inútil: a pessoa
+ *      digita o código e é expulsa para a página de preços.)
  *   2. DESTINO: sem plano, a pessoa vai para as BOAS-VINDAS (o primeiro passo que
  *      o dono quer), não para a tabela de preços.
  *
