@@ -110,16 +110,28 @@ export async function POST(req: NextRequest) {
   const corpo = (await req.json().catch(() => ({}))) as {
     codigo?: string;
     plan_id?: string;
+    plan_ids?: string[];
     desconto_tipo?: string;
     desconto?: number;
     expira_em?: string;
   };
 
+  // MULTI-PLANO (01/12/2026): a tela manda `plan_ids`. O `plan_id` sozinho
+  // continua aceito para não quebrar chamada antiga.
+  const planos = Array.isArray(corpo.plan_ids)
+    ? corpo.plan_ids.map((p) => String(p || "").trim()).filter(Boolean)
+    : corpo.plan_id
+      ? [String(corpo.plan_id).trim()]
+      : [];
+  if (!planos.length) {
+    return NextResponse.json({ error: "escolha pelo menos um plano" }, { status: 422 });
+  }
+
   const r = await chamarBilling("/v1/billing/cupom", {
     method: "POST",
     body: {
       codigo: corpo.codigo,
-      plan_id: corpo.plan_id,
+      plan_ids: planos,
       desconto_tipo: corpo.desconto_tipo,
       desconto: corpo.desconto,
       expira_em: corpo.expira_em || null,
