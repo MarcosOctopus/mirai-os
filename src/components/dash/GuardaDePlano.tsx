@@ -1,20 +1,41 @@
 "use client";
 
 /**
- * LEVA QUEM NÃO TEM PLANO PARA A PÁGINA DE PLANOS.
+ * LEVA QUEM NÃO TEM PLANO PARA ONDE ELE DEVE IR.
  *
  * Dono, 24/11/2026: *"todos os planos o cara só consiga usar qualquer coisa
  * depois que ele pagar"*. A trava de verdade é do SERVIDOR (a porteira em
  * `@/lib/acesso-plano`, usada pelo chat e pelas rotas de uso). Isto aqui é a
  * cortesia: em vez de a pessoa bater num 402 no meio de uma conversa, ela é
- * levada à porta de compra e entende o que aconteceu.
+ * levada a um lugar claro e entende o que aconteceu.
  *
- * Roda uma vez por abertura de tela, sem laço: `/planos` não passa pelo Shell,
- * então não há como voltar para cá em círculo. Falha de rede NÃO arrasta
- * ninguém (a pessoa fica onde está e o servidor decide).
+ * ── CONSERTO DE 01/12/2026: ESTA GUARDA ESTAVA EXPULSANDO TODO MUNDO ─────────
+ *
+ * O dono: *"quando ele entra vai automático para página de planos"* + *"mesmo se
+ * ele pular, ele vai pra Arca direito"*. As duas coisas brigavam, e o motivo era
+ * aqui: o Shell monta esta guarda em TODA tela, então quem não tem plano era
+ * expulso até da ARCA e das BOAS-VINDAS — as duas únicas telas que o dono quer
+ * que a pessoa veja. O fluxo que ele pediu era impossível de acontecer.
+ *
+ * Duas correções:
+ *   1. TELAS ISENTAS: as boas-vindas, a Arca e o resgate NÃO são portas de
+ *      compra — são o caminho de entrada e de ativação. Ficar fora da guarda.
+ *      Sem isentar o RESGATE, um cupom de 100% seria inútil: a pessoa digita o
+ *      código e é expulsa para a página de preços.
+ *   2. DESTINO: sem plano, a pessoa vai para as BOAS-VINDAS (o primeiro passo que
+ *      o dono quer), não para a tabela de preços.
+ *
+ * Roda uma vez por abertura de tela, sem laço: as telas isentas não passam por
+ * aqui de volta. Falha de rede NÃO arrasta ninguém (o servidor decide).
  */
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+
+/** Telas que nunca expulsam quem não tem plano (ver comentário acima). */
+export const ISENTAS_DE_PLANO = ["/boas-vindas", "/dashboard/arca", "/resgatar"];
+
+/** Para onde mandar quem não tem plano. */
+export const DESTINO_SEM_PLANO = "/boas-vindas";
 
 export default function GuardaDePlano({ ativo = true }: { ativo?: boolean }) {
   const router = useRouter();
@@ -22,13 +43,14 @@ export default function GuardaDePlano({ ativo = true }: { ativo?: boolean }) {
 
   useEffect(() => {
     if (!ativo) return;
+    if (ISENTAS_DE_PLANO.some((p) => caminho === p || caminho.startsWith(p + "/"))) return;
     let vivo = true;
     void (async () => {
       try {
         const r = await fetch("/api/acesso", { cache: "no-store" });
         if (!r.ok) return; // sem sessão: quem cuida é o middleware
         const d = (await r.json()) as { pode?: boolean };
-        if (vivo && d?.pode === false) router.replace("/planos");
+        if (vivo && d?.pode === false) router.replace(DESTINO_SEM_PLANO);
       } catch {
         /* plano de controle/rede fora: o servidor decide; não mexo na tela */
       }
