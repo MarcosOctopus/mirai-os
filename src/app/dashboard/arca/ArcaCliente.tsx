@@ -29,6 +29,7 @@ import Shell from "@/components/dash/Shell";
 // uma copia local com visual proprio — dono, 10/11/2026: "quero o toggle igual
 // do orb mesma cor e mesmo efeito na troca que o chat pro orb tem".
 import SeletorModo from "@/components/dash/SeletorModo";
+import ConectarMCP from "@/components/dash/conectar-mcp";
 import Fontes from "@/components/dash/Fontes";
 import Youniverse from "@/components/dash/Youniverse";
 import { ProvedorAcesso, Fotinhas, PainelCompartilhar, useAcesso } from "./Compartilhar";
@@ -1283,7 +1284,10 @@ export default function ArcaPage() {
           um padrão"). Antes o modo Pastas desenhava o toggle dentro do cabeçalho da
           casca e o Youniverse num flutuante — duas alturas diferentes, e tudo pulava
           na troca. Agora é fixo aqui, sobre as duas visões. */}
-      <div data-arca-topo="sim" className="pointer-events-auto absolute left-1/2 top-5 z-40 -translate-x-1/2 lg:top-8">
+      <div
+        data-arca-topo="sim"
+        className="pointer-events-auto absolute left-1/2 top-5 z-40 flex -translate-x-1/2 items-center gap-2 lg:top-8"
+      >
         <SeletorModo
           rotuloAria="Modo de leitura da Arca"
           grande
@@ -1295,6 +1299,10 @@ export default function ArcaPage() {
             { id: "fontes", rotulo: "Fontes" },
           ]}
         />
+        {/* O MCP ao lado do seletor (dono, 01/12/2026: "coloca um botao de
+            conectar ao mcp da arca ja do lado de Fontes"). Fica no MESMO
+            flutuante do seletor para não criar uma segunda altura no topo. */}
+        <ConectarMCP />
       </div>
 
       {/* PALCO — as duas visões ficam empilhadas e trocam por CROSS-FADE, igual ao
