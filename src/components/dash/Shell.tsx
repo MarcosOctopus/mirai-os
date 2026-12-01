@@ -138,6 +138,9 @@ const SECUNDARIO: Item[] = [
   // só de um primeiro login. Quem pulou, volta por aqui; quem já ativou, usa
   // como manual de como ligar no Claude/ChatGPT.
   { label: "Primeiros passos", href: "/boas-vindas", icone: <IconeCamadas /> },
+  // CUPOM DE 100% (01/12/2026): o resgate precisa de porta fixa. Quem recebeu um
+  // código de acesso grátis entra por aqui, esteja onde estiver no app.
+  { label: "Resgatar código", href: "/resgatar", icone: <IconeCadeado /> },
   { label: "Sistema", href: "/system", icone: <IconeSistema />, soDono: true },
 ];
 

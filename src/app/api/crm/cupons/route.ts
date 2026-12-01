@@ -114,6 +114,9 @@ export async function POST(req: NextRequest) {
     desconto_tipo?: string;
     desconto?: number;
     expira_em?: string;
+    tipo?: string;
+    libera_dias?: number | null;
+    usos_max?: number | null;
   };
 
   // MULTI-PLANO (01/12/2026): a tela manda `plan_ids`. O `plan_id` sozinho
@@ -135,6 +138,9 @@ export async function POST(req: NextRequest) {
       desconto_tipo: corpo.desconto_tipo,
       desconto: corpo.desconto,
       expira_em: corpo.expira_em || null,
+      tipo: corpo.tipo === "resgate" ? "resgate" : "link",
+      libera_dias: corpo.libera_dias ?? null,
+      usos_max: corpo.usos_max ?? null,
       criado_por: acesso.conta?.email || null,
     },
   });

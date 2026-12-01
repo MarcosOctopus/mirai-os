@@ -36,10 +36,14 @@ type PlanoDoLink = {
 
 type Cupom = {
   codigo: string;
+  tipo?: "link" | "resgate";
   desconto_tipo: "percent" | "valor";
   desconto: number;
   expira_em: string | null;
   criado_em?: string | null;
+  libera_dias?: number | null;
+  usos?: number;
+  usos_max?: number | null;
   ativo: boolean;
   planos: PlanoDoLink[];
 };
@@ -86,6 +90,10 @@ export default function CuponsPage() {
   const [tipo, setTipo] = useState<"percent" | "valor">("percent");
   const [desconto, setDesconto] = useState("20");
   const [expira, setExpira] = useState("");
+  // Campos do cupom de 100% (resgate). Só aparecem quando o desconto zera tudo.
+  const [liberaDias, setLiberaDias] = useState("30");
+  const [semPrazo, setSemPrazo] = useState(false);
+  const [usosMax, setUsosMax] = useState("");
   const [criado, setCriado] = useState<Cupom | null>(null);
   const [copiado, setCopiado] = useState("");
 
@@ -159,11 +167,14 @@ export default function CuponsPage() {
     });
   }, [escolhidos, planos, numero, tipo]);
 
+  /** Todo plano escolhido zerou? Então o cupom é de RESGATE, não de link. */
+  const ehResgate = previa.length > 0 && previa.every((p) => p.final <= 0);
+
   const podeCriar =
     codigo.trim().length >= 3 &&
     escolhidos.length > 0 &&
     previa.length > 0 &&
-    previa.every((p) => p.final >= 100);
+    (ehResgate || previa.every((p) => p.final >= 500));
 
   async function criar() {
     setSalvando(true);
@@ -180,17 +191,26 @@ export default function CuponsPage() {
           desconto_tipo: tipo,
           desconto: tipo === "percent" ? Math.round(numero) : numero,
           expira_em: expira || null,
+          tipo: ehResgate ? "resgate" : "link",
+          libera_dias: ehResgate && !semPrazo ? Number(liberaDias) || 30 : null,
+          usos_max: ehResgate && usosMax.trim() ? Number(usosMax) : null,
         }),
       });
       const corpo = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(corpo?.error || `falhou (${r.status})`);
       setCriado(corpo as Cupom);
-      const quantos = corpo?.planos?.length || 0;
-      setAviso(
-        quantos > 1
-          ? `Cupom ${corpo.codigo} criado para ${quantos} planos. Cada plano tem o seu link, todos com o mesmo código.`
-          : `Cupom ${corpo.codigo} criado. O link já está valendo.`,
-      );
+      if (corpo?.tipo === "resgate") {
+        setAviso(
+          `Cupom de resgate ${corpo.codigo} criado. Ele não tem link de pagamento: a pessoa digita o código em Resgatar código.`,
+        );
+      } else {
+        const quantos = corpo?.planos?.length || 0;
+        setAviso(
+          quantos > 1
+            ? `Cupom ${corpo.codigo} criado para ${quantos} planos. Cada plano tem o seu link, todos com o mesmo código.`
+            : `Cupom ${corpo.codigo} criado. O link já está valendo.`,
+        );
+      }
       setCodigo("");
       await carregar();
     } catch (e) {
@@ -350,30 +370,89 @@ export default function CuponsPage() {
               </label>
 
               {previa.length > 0 ? (
-                <div className="rounded-[12px] border border-[#333] bg-[#111] px-3 py-2.5">
+                <div
+                  className={`rounded-[12px] border px-3 py-2.5 ${
+                    ehResgate ? "border-[#1f4d33] bg-[#0b1712]" : "border-[#333] bg-[#111]"
+                  }`}
+                >
                   <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.12em] text-[#646464]">
-                    <span>Como fica</span>
-                    <span>{previa.length} link(s)</span>
+                    <span>{ehResgate ? "Cupom de resgate" : "Como fica"}</span>
+                    <span>{ehResgate ? "sem link de pagamento" : `${previa.length} link(s)`}</span>
                   </div>
                   <div className="mt-1.5 flex flex-col gap-1">
                     {previa.map((p) => (
                       <div key={p.plan_id} className="flex items-center justify-between text-[13px]">
                         <span className="text-[#A7A7A7]">{ROTULO_PLANO[p.plan_id] || p.plan_id}</span>
-                        <span>
-                          <span className="text-[#6f6f6f] line-through">{reais(p.cheio)}</span>
-                          <span className="mx-2 text-[#646464]">→</span>
-                          <span className={`font-medium ${p.final < 100 ? "text-[#ff9f8a]" : "text-[#E85002]"}`}>
-                            {reais(p.final)}
+                        {ehResgate ? (
+                          <span className="font-medium text-[#9fe3bd]">grátis</span>
+                        ) : (
+                          <span>
+                            <span className="text-[#6f6f6f] line-through">{reais(p.cheio)}</span>
+                            <span className="mx-2 text-[#646464]">→</span>
+                            <span
+                              className={`font-medium ${p.final < 500 ? "text-[#ff9f8a]" : "text-[#E85002]"}`}
+                            >
+                              {reais(p.final)}
+                            </span>
                           </span>
-                        </span>
+                        )}
                       </div>
                     ))}
                   </div>
-                  {previa.some((p) => p.final < 100) ? (
+                  {ehResgate ? (
+                    <p className="mt-2 text-[11px] leading-[1.5] text-[#9fe3bd]">
+                      Não existe link de pagamento de graça (o gateway cobra no mínimo R$ 5,00). Este código
+                      libera o plano pelo plano de controle, sem cobrança.
+                    </p>
+                  ) : previa.some((p) => p.final < 500) ? (
                     <p className="mt-2 text-[11px] text-[#ff9f8a]">
-                      Um dos planos ficaria abaixo de R$ 1,00. Ajuste o desconto.
+                      Um dos planos ficaria abaixo de R$ 5,00, e o gateway não aceita link abaixo disso. Para
+                      liberar de graça, use 100%.
                     </p>
                   ) : null}
+                </div>
+              ) : null}
+
+              {/* ── campos que só existem no cupom de 100% ───────────────── */}
+              {ehResgate ? (
+                <div className="flex flex-col gap-3 rounded-[12px] border border-[#1f4d33] bg-[#0b1712] px-3 py-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-[12px] text-[#A7A7A7]">Libera por (dias)</span>
+                      <input
+                        value={semPrazo ? "" : liberaDias}
+                        onChange={(e) => setLiberaDias(e.target.value)}
+                        disabled={semPrazo}
+                        inputMode="numeric"
+                        placeholder="30"
+                        className="h-11 rounded-[12px] border border-[#333] bg-[#111] px-3 text-[14px] text-[#F9F9F9] outline-none focus:border-[#E85002] disabled:opacity-40"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-[12px] text-[#A7A7A7]">Limite de resgates</span>
+                      <input
+                        value={usosMax}
+                        onChange={(e) => setUsosMax(e.target.value)}
+                        inputMode="numeric"
+                        placeholder="sem limite"
+                        className="h-11 rounded-[12px] border border-[#333] bg-[#111] px-3 text-[14px] text-[#F9F9F9] outline-none focus:border-[#E85002]"
+                      />
+                    </label>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSemPrazo((v) => !v)}
+                    className="flex items-center gap-3 text-left"
+                  >
+                    <span
+                      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border text-[11px] ${
+                        semPrazo ? "border-[#E85002] bg-[#E85002] text-[#0A0A0A]" : "border-[#3a3a3a]"
+                      }`}
+                    >
+                      {semPrazo ? "✓" : ""}
+                    </span>
+                    <span className="text-[12.5px] text-[#A7A7A7]">Sem prazo (fica até eu cancelar)</span>
+                  </button>
                 </div>
               ) : null}
 
@@ -383,45 +462,77 @@ export default function CuponsPage() {
                 className="h-11 rounded-[12px] bg-[#E85002] px-4 text-[14px] font-medium text-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {salvando
-                  ? "Criando no gateway…"
-                  : escolhidos.length > 1
-                    ? `Criar cupom e ${escolhidos.length} links`
-                    : "Criar cupom e link"}
+                  ? ehResgate
+                    ? "Criando o código…"
+                    : "Criando no gateway…"
+                  : ehResgate
+                    ? "Criar cupom de resgate"
+                    : escolhidos.length > 1
+                      ? `Criar cupom e ${escolhidos.length} links`
+                      : "Criar cupom e link"}
               </button>
             </div>
           </section>
 
           <section className="flex flex-col gap-4">
             {criado?.planos?.length ? (
-              <div className="rounded-[16px] border border-[#1f4d33] bg-[#0b1712] p-5">
-                <div className="flex items-baseline justify-between">
-                  <div className="text-[13px] uppercase tracking-[0.14em] text-[#9fe3bd]">Links prontos</div>
-                  <span className="font-mono text-[12px] text-[#F9F9F9]">{criado.codigo}</span>
+              criado.tipo === "resgate" ? (
+                <div className="rounded-[16px] border border-[#1f4d33] bg-[#0b1712] p-5">
+                  <div className="text-[13px] uppercase tracking-[0.14em] text-[#9fe3bd]">Cupom de resgate</div>
+                  <div className="mt-2 flex items-center gap-3">
+                    <span className="font-mono text-[22px] tracking-[0.12em] text-[#F9F9F9]">
+                      {criado.codigo}
+                    </span>
+                    <button
+                      onClick={() => copiar(criado.codigo)}
+                      className="rounded-[8px] border border-[#2c5a42] px-2.5 py-[3px] text-[11px] text-[#F9F9F9]"
+                    >
+                      {copiado === criado.codigo ? "copiado" : "copiar código"}
+                    </button>
+                  </div>
+                  <p className="mt-3 text-[12.5px] leading-[1.6] text-[#9fe3bd]">
+                    Sem link de pagamento: 100% não existe no gateway. Mande o código para a pessoa e ela digita
+                    em <span className="font-mono">Resgatar código</span>, dentro do app.
+                  </p>
+                  <p className="mt-2 text-[12px] text-[#A7A7A7]">
+                    Libera:{" "}
+                    <span className="text-[#F9F9F9]">
+                      {criado.libera_dias ? `${criado.libera_dias} dias` : "sem prazo"}
+                    </span>
+                    {criado.usos_max ? ` · até ${criado.usos_max} resgates` : " · sem limite de resgates"}
+                  </p>
                 </div>
-                <div className="mt-3 flex flex-col gap-2.5">
-                  {criado.planos.map((p) => (
-                    <div key={p.plan_id} className="rounded-[10px] border border-[#1f4d33] bg-[#0e1d16] px-3 py-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[12.5px] text-[#F9F9F9]">
-                          {ROTULO_PLANO[p.plan_id] || p.plan_id}
-                        </span>
-                        <span className="text-[12px] text-[#E85002]">{reais(p.preco_final_centavos)}</span>
+              ) : (
+                <div className="rounded-[16px] border border-[#1f4d33] bg-[#0b1712] p-5">
+                  <div className="flex items-baseline justify-between">
+                    <div className="text-[13px] uppercase tracking-[0.14em] text-[#9fe3bd]">Links prontos</div>
+                    <span className="font-mono text-[12px] text-[#F9F9F9]">{criado.codigo}</span>
+                  </div>
+                  <div className="mt-3 flex flex-col gap-2.5">
+                    {criado.planos.map((p) => (
+                      <div key={p.plan_id} className="rounded-[10px] border border-[#1f4d33] bg-[#0e1d16] px-3 py-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[12.5px] text-[#F9F9F9]">
+                            {ROTULO_PLANO[p.plan_id] || p.plan_id}
+                          </span>
+                          <span className="text-[12px] text-[#E85002]">{reais(p.preco_final_centavos)}</span>
+                        </div>
+                        <div className="mt-1 flex items-center gap-2">
+                          <code className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-[#9fe3bd]">
+                            {p.link}
+                          </code>
+                          <button
+                            onClick={() => copiar(p.link as string)}
+                            className="shrink-0 rounded-[8px] border border-[#2c5a42] px-2.5 py-[3px] text-[11px] text-[#F9F9F9]"
+                          >
+                            {copiado === p.link ? "copiado" : "copiar"}
+                          </button>
+                        </div>
                       </div>
-                      <div className="mt-1 flex items-center gap-2">
-                        <code className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-[#9fe3bd]">
-                          {p.link}
-                        </code>
-                        <button
-                          onClick={() => copiar(p.link as string)}
-                          className="shrink-0 rounded-[8px] border border-[#2c5a42] px-2.5 py-[3px] text-[11px] text-[#F9F9F9]"
-                        >
-                          {copiado === p.link ? "copiado" : "copiar"}
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )
             ) : null}
 
             <div className="rounded-[16px] border border-[#333] bg-[#0A0A0A]">
@@ -455,9 +566,11 @@ export default function CuponsPage() {
                             </span>
                           </div>
                           <div className="text-[12px] text-[#A7A7A7]">
-                            {c.desconto_tipo === "percent" ? `${c.desconto}%` : reais(c.desconto * 100)} em{" "}
-                            {c.planos.length} plano(s)
+                            {c.tipo === "resgate"
+                              ? `libera grátis ${c.libera_dias ? `por ${c.libera_dias} dias` : "sem prazo"}`
+                              : `${c.desconto_tipo === "percent" ? `${c.desconto}%` : reais(c.desconto * 100)} em ${c.planos.length} plano(s)`}
                             {c.expira_em ? ` · até ${String(c.expira_em).split("-").reverse().join("/")}` : ""}
+                            {c.tipo === "resgate" && typeof c.usos === "number" ? ` · ${c.usos} resgate(s)` : ""}
                           </div>
                         </div>
                         {c.ativo ? (
