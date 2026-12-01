@@ -37,6 +37,26 @@ export function remetentePadrao(): string {
   return `${nome} <${endereco}>`;
 }
 
+/**
+ * O REMETENTE DE CADA IDIOMA (dono, 01/12/2026: "miraiassistant.com pra gringo
+ * e .com.br pra brasileiro").
+ *
+ * ATENÇÃO, ISTO AINDA NÃO PODE VALER: o Resend só entrega por domínio
+ * VERIFICADO, e hoje só o do Mapa Paper está. Mandar de `@miraiassistant.com`
+ * agora devolve 403 `domain is not verified`. Por isso o interruptor:
+ * verificado o domínio no Resend (resend.com/domains + os registros de DNS),
+ * basta `EMAIL_DOMINIO_PROPRIO=1` no ambiente e o endereço passa a ser o do
+ * Mirai, sem tocar em código.
+ */
+export function remetenteDoIdioma(idioma: string): string {
+  const en = String(idioma || "").toLowerCase().startsWith("en");
+  const endereco = en ? "ola@miraiassistant.com" : "ola@miraiassistant.com.br";
+  if ((process.env.EMAIL_DOMINIO_PROPRIO || "").trim() === "1") {
+    return `MIRAI OS <${endereco}>`;
+  }
+  return remetentePadrao();
+}
+
 /** Endereço puro (sem nome), para quando só o e-mail importa. */
 export function enderecoRemetente(): string {
   const cru =

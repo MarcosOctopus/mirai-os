@@ -33,7 +33,8 @@
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { db } from "@/lib/auth";
-import { enviarEmail, correioConfigurado, remetentePadrao } from "@/lib/email";
+import { enviarEmail, correioConfigurado, remetenteDoIdioma } from "@/lib/email";
+import { limparVicio } from "@/lib/limpar-vicio";
 
 const APP = (process.env.APP_URL || "https://app.miraiassistant.com").replace(/\/+$/, "");
 
@@ -74,69 +75,148 @@ export const PASSOS: Passo[] = [
     id: 0,
     aposDias: 0,
     assunto: "Sua Arca está pronta",
-    chamada: "Sua conta foi criada. Entre com este e-mail para acessar a sua Arca.",
+    chamada: "Sua conta foi criada. Entre com este e-mail.",
     titulo: "Sua Arca está pronta.",
     paragrafos: [
-      "Sua conta no MIRAI OS foi criada. A Arca é onde o que você conversa, decide e produz fica guardado, e volta quando você precisa.",
+      "Sua conta no MIRAI OS está de pé. A Arca é onde o que você escreve, decide e produz fica guardado e volta quando você precisa.",
       "Troque de modelo. Continue de onde parou.",
     ],
     cta: { rotulo: "Entrar no MIRAI OS", url: `${APP}/login` },
-    // O bloco "Acesso" (que já vem no desenho) explica como entrar; nota própria
-    // aqui seria repetir a mesma coisa duas vezes no mesmo e-mail.
   },
   {
     id: 1,
     aposDias: 1,
-    assunto: "Ligando o MIRAI OS no Claude ou no ChatGPT",
-    chamada: "Cinco minutos e ele passa a ter a sua memória.",
+    assunto: "Ligar o MIRAI OS no que você já usa",
+    chamada: "Cinco minutos, e ele passa a ter a sua memória.",
     titulo: "Primeiros passos",
     paragrafos: [
-      "O jeito mais rápido de sentir a diferença: ligar o MIRAI OS no assistente que você já usa. Aí ele deixa de começar do zero em cada conversa.",
-      "Na tela de Primeiros passos está o caminho, com o endereço e o token para colar. Vale fazer uma vez e esquecer que existe.",
-      "Se travar em algum ponto, responda este e-mail. Ele cai na minha caixa, não em um robô.",
+      "O jeito mais rápido de sentir a diferença é ligar o MIRAI OS no assistente que você já usa. Assim ele para de começar do zero a cada conversa.",
+      "Na tela de Primeiros passos estão o endereço e o token para colar. Você faz uma vez e esquece que existe.",
+      "Travou em algum ponto? Responda este e-mail. Ele cai na minha caixa, não em um robô.",
     ],
     cta: { rotulo: "Ver os primeiros passos", url: `${APP}/boas-vindas` },
   },
   {
     id: 2,
     aposDias: 3,
-    assunto: "A memória que não se perde",
-    chamada: "O que a Arca guarda por você.",
-    titulo: "A Arca",
+    assunto: "O que a Arca guarda",
+    chamada: "A memória que não se perde.",
+    titulo: "O que a Arca guarda",
     paragrafos: [
-      "Pense na última vez que você explicou a mesma coisa duas vezes para uma ferramenta. A Arca existe para acabar com isso.",
-      "Ela guarda o que você escreve, organiza por assunto e devolve o contexto certo na hora certa. Quanto mais você usa, mais afiada fica.",
-      "Tudo fica no seu espaço. O que é seu continua sendo seu.",
+      "A Arca guarda o que você escreve, separa por assunto e devolve o contexto certo quando você volta ao tema.",
+      "O ganho é não explicar duas vezes a mesma coisa para a mesma ferramenta.",
+      "Tudo fica no seu espaço.",
     ],
     cta: { rotulo: "Abrir a Arca", url: `${APP}/dashboard/arca` },
   },
   {
     id: 3,
     aposDias: 7,
-    assunto: "Três coisas que dá para automatizar esta semana",
-    chamada: "Tarefas repetitivas que param de custar o seu tempo.",
-    titulo: "O que dá para automatizar",
+    assunto: "O que dá para automatizar esta semana",
+    chamada: "Três tarefas que param de custar tempo.",
+    titulo: "Três tarefas que param de custar tempo",
     paragrafos: [
-      "A parte chata do trabalho costuma ser sempre a mesma: procurar o que já foi decidido, resumir o que chegou, avisar quem precisa saber.",
-      "Três começos que dão resultado rápido: reunir o que já foi conversado sobre um cliente antes de falar com ele; transformar uma conversa longa em nota organizada; e manter o que muda toda semana atualizado sem você reescrever.",
-      "Me diga qual dessas três dói mais no seu dia que eu monto a primeira com você.",
+      "Juntar o que já foi conversado sobre um cliente antes de falar com ele.",
+      "Transformar uma conversa longa em nota organizada.",
+      "Manter atualizado o que muda toda semana, sem você reescrever.",
+      "Me diga qual dessas três pesa mais no seu dia e eu monto a primeira com você.",
     ],
     cta: { rotulo: "Começar pela Arca", url: `${APP}/dashboard/arca` },
   },
   {
     id: 4,
     aposDias: 14,
-    assunto: "Como está sendo?",
-    chamada: "Duas semanas. Quero saber o que funcionou e o que não.",
-    titulo: "Como está sendo?",
+    assunto: "Como está indo?",
+    chamada: "Duas semanas de uso. Quero saber o que funcionou.",
+    titulo: "Como está indo?",
     paragrafos: [
-      "Passaram duas semanas desde que a sua conta foi criada. Esse é o momento em que eu mais aprendo com quem usa.",
-      "Uma pergunta só: o que está na sua frente hoje que o MIRAI OS ainda não resolveu?",
-      "Responda este e-mail com a sua resposta. É leitura minha, e cada resposta dessas já mudou alguma coisa aqui dentro.",
+      "Passaram duas semanas desde que a sua conta foi criada.",
+      "O que está na sua frente hoje que o MIRAI OS ainda não resolveu?",
+      "Responda este e-mail. A leitura é minha, e cada resposta dessas já mudou alguma coisa aqui dentro.",
     ],
-    nota: "Este é o último e-mail da sequência. Depois dele eu não volto a escrever sem você pedir.",
+    nota: "Este é o último e-mail da sequência. Depois dele eu não escrevo de novo sem você pedir.",
   },
 ];
+
+/**
+ * A MESMA RÉGUA EM INGLÊS (dono, 01/12/2026: "miraiassistant.com pra gringo").
+ *
+ * Não é tradução automática: é a mesma sequência escrita para quem lê em inglês.
+ * Quem define o idioma é o cadastro da pessoa (`nutricao.idioma`), e é ele que
+ * escolhe também de qual domínio o e-mail sai.
+ */
+export const PASSOS_EN: Passo[] = [
+  {
+    id: 0,
+    aposDias: 0,
+    assunto: "Your Ark is ready",
+    chamada: "Your account is ready. Sign in with this email.",
+    titulo: "Your Ark is ready.",
+    paragrafos: [
+      "Your MIRAI OS account is up. The Ark is where what you write, decide and produce stays saved, and comes back when you need it.",
+      "Switch models. Pick up where you left off.",
+    ],
+    cta: { rotulo: "Open MIRAI OS", url: `${APP}/login` },
+  },
+  {
+    id: 1,
+    aposDias: 1,
+    assunto: "Connect MIRAI OS to what you already use",
+    chamada: "Five minutes, and it gets your memory.",
+    titulo: "First steps",
+    paragrafos: [
+      "The fastest way to feel the difference is to connect MIRAI OS to the assistant you already use. That way it stops starting from scratch every conversation.",
+      "The First steps screen has the address and the token to paste. You do it once and forget it exists.",
+      "Stuck somewhere? Reply to this email. It lands in my inbox, not a robot.",
+    ],
+    cta: { rotulo: "See the first steps", url: `${APP}/boas-vindas` },
+  },
+  {
+    id: 2,
+    aposDias: 3,
+    assunto: "What the Ark keeps",
+    chamada: "The memory that does not get lost.",
+    titulo: "What the Ark keeps",
+    paragrafos: [
+      "The Ark keeps what you write, sorts it by subject and brings back the right context when you return to the topic.",
+      "The gain is not explaining the same thing twice to the same tool.",
+      "All of it stays in your space.",
+    ],
+    cta: { rotulo: "Open the Ark", url: `${APP}/dashboard/arca` },
+  },
+  {
+    id: 3,
+    aposDias: 7,
+    assunto: "What you can automate this week",
+    chamada: "Three tasks that stop costing you time.",
+    titulo: "Three tasks that stop costing you time",
+    paragrafos: [
+      "Pulling together what was already said about a client before you talk to them.",
+      "Turning a long conversation into an organized note.",
+      "Keeping the weekly moving parts updated without rewriting them.",
+      "Tell me which of the three weighs most on your day and I will set up the first one with you.",
+    ],
+    cta: { rotulo: "Start with the Ark", url: `${APP}/dashboard/arca` },
+  },
+  {
+    id: 4,
+    aposDias: 14,
+    assunto: "How is it going?",
+    chamada: "Two weeks in. I want to know what worked.",
+    titulo: "How is it going?",
+    paragrafos: [
+      "It has been two weeks since your account was created.",
+      "What is in front of you today that MIRAI OS still does not solve?",
+      "Reply to this email. I read every answer myself, and each one has already changed something here.",
+    ],
+    nota: "This is the last email in the sequence. After this one I will not write again unless you ask.",
+  },
+];
+
+/** A régua certa para o idioma de quem recebe. */
+export function reguaDe(idioma: string): Passo[] {
+  return String(idioma || "").toLowerCase().startsWith("en") ? PASSOS_EN : PASSOS;
+}
 
 /** Prazo total da régua (para marcar quem concluiu). */
 export const ULTIMO_PASSO = PASSOS[PASSOS.length - 1];
@@ -153,6 +233,7 @@ function garantirTabelas(d: ReturnType<typeof db>) {
       iniciado_em TEXT NOT NULL,
       passo INTEGER DEFAULT -1,
       status TEXT DEFAULT 'ativo',
+      idioma TEXT DEFAULT 'pt',
       parado_em TEXT,
       parado_motivo TEXT
     );
@@ -169,6 +250,15 @@ function garantirTabelas(d: ReturnType<typeof db>) {
     CREATE INDEX IF NOT EXISTS idx_nutricao_status ON nutricao(status);
     CREATE INDEX IF NOT EXISTS idx_nutricao_envios_email ON nutricao_envios(email, passo);
   `);
+
+  // Coluna nova em tabela que já existe (o dono já tem gente na régua).
+  // Sem esta linha o INSERT com idioma quebraria só em produção, onde a tabela
+  // nasceu antes da coluna.
+  try {
+    d.exec("ALTER TABLE nutricao ADD COLUMN idioma TEXT DEFAULT 'pt'");
+  } catch {
+    // já existe
+  }
 }
 
 // ─── INSCRIÇÃO E PARADA ─────────────────────────────────────────────────────
@@ -184,6 +274,8 @@ export function inscrever(dados: {
   nome?: string;
   origem?: string;
   produto?: string;
+  /** "pt" (padrão) ou "en". Decide o texto e de qual domínio o e-mail sai. */
+  idioma?: string;
 }): { inscrito: boolean; motivo?: string } {
   const email = String(dados.email || "").trim().toLowerCase();
   if (!email || !email.includes("@")) return { inscrito: false, motivo: "e-mail inválido" };
@@ -195,14 +287,16 @@ export function inscrever(dados: {
       | { status: string }
       | undefined;
     if (ja) return { inscrito: false, motivo: `já está na régua (${ja.status})` };
+    const idioma = String(dados.idioma || "pt").toLowerCase().startsWith("en") ? "en" : "pt";
     d.prepare(
-      "INSERT INTO nutricao (email, nome, produto, origem, iniciado_em, passo, status) VALUES (?,?,?,?,?,-1,'ativo')",
+      "INSERT INTO nutricao (email, nome, produto, origem, iniciado_em, passo, status, idioma) VALUES (?,?,?,?,?,-1,'ativo',?)",
     ).run(
       email,
       String(dados.nome || "").trim() || null,
       String(dados.produto || "mirai"),
       String(dados.origem || "manual"),
       new Date().toISOString(),
+      idioma,
     );
     return { inscrito: true };
   } finally {
@@ -287,11 +381,11 @@ export async function rodarNutricao(
   }
 
   const d = db();
-  let ativos: { email: string; nome: string | null; iniciado_em: string; passo: number }[] = [];
+  let ativos: { email: string; nome: string | null; iniciado_em: string; passo: number; idioma: string | null }[] = [];
   try {
     garantirTabelas(d);
     ativos = d
-      .prepare("SELECT email, nome, iniciado_em, passo FROM nutricao WHERE status = 'ativo'")
+      .prepare("SELECT email, nome, iniciado_em, passo, idioma FROM nutricao WHERE status = 'ativo'")
       .all() as typeof ativos;
   } finally {
     d.close();
@@ -306,11 +400,13 @@ export async function rodarNutricao(
       (agora.getTime() - new Date(pessoa.iniciado_em).getTime()) / 86_400_000,
     );
 
-    // Qual é o próximo passo devido?
-    const proximo = PASSOS.find((p) => p.id > pessoa.passo && dias >= p.aposDias);
+    // Qual é o próximo passo devido? A régua é a do idioma da pessoa.
+    const regua = reguaDe(pessoa.idioma || "pt");
+    const ultimo = regua[regua.length - 1];
+    const proximo = regua.find((p) => p.id > pessoa.passo && dias >= p.aposDias);
     if (!proximo) {
       // Já recebeu tudo: sai da régua sozinho.
-      if (pessoa.passo >= ULTIMO_PASSO.id) {
+      if (pessoa.passo >= ultimo.id) {
         const dd = db();
         try {
           garantirTabelas(dd);
@@ -342,14 +438,16 @@ export async function rodarNutricao(
     if (recebeuHoje) continue;
 
     // ── envio ────────────────────────────────────────────────────────────
-    const html = moldura(proximo, pessoa.email);
-    const texto = textoPuro(proximo, pessoa.email);
+    const idioma = pessoa.idioma || "pt";
+    const html = moldura(proximo, pessoa.email, idioma);
+    const texto = textoPuro(proximo, pessoa.email, idioma);
     const r = await enviarEmail({
       para: pessoa.email,
-      assunto: proximo.assunto,
+      assunto: limparVicio(proximo.assunto),
       html,
       texto,
-      etiqueta: `nutricao:passo${proximo.id}`,
+      de: remetenteDoIdioma(idioma),
+      etiqueta: `nutricao:passo${proximo.id}:${idioma}`,
     });
 
     const dd = db();
@@ -401,6 +499,7 @@ export type LinhaNutricao = {
   iniciado_em: string;
   passo: number;
   status: string;
+  idioma: string | null;
   ultimo_envio: string | null;
   envios: number;
 };
@@ -411,7 +510,7 @@ export function listarNutricao(): LinhaNutricao[] {
     garantirTabelas(d);
     return d
       .prepare(
-        `SELECT n.email, n.nome, n.iniciado_em, n.passo, n.status,
+        `SELECT n.email, n.nome, n.iniciado_em, n.passo, n.status, n.idioma,
                 (SELECT MAX(enviado_em) FROM nutricao_envios e WHERE e.email = n.email AND e.status='enviado') AS ultimo_envio,
                 (SELECT COUNT(*) FROM nutricao_envios e WHERE e.email = n.email AND e.status='enviado') AS envios
            FROM nutricao n ORDER BY n.iniciado_em DESC`,
@@ -446,28 +545,84 @@ export function listarNutricao(): LinhaNutricao[] {
  */
 const LOGO = `${APP}/email/mirai-logo.png`;
 
-/** O rótulo do cabeçalho de cada passo: "01 — Bem-vindo". */
-const ROTULOS = ["Bem-vindo", "Primeiros passos", "A Arca", "Automatizar", "Como está sendo"];
+/**
+ * A MARCA DO APP, e não a do desenho solto (dono, 01/12/2026: "melhorar com
+ * nosso padrão de branding do app").
+ *
+ * O que mudou do arquivo dele para cá, e por quê:
+ *   · laranja #EE7D3A -> #FF751F. O do desenho era um laranja avulso; este é o
+ *     `--dash-brandHi` do app no tema escuro. A casa é uma cor só.
+ *   · Unbounded no título -> Poppins. No app a display (Unbounded) é reservada
+ *     aos números grandes; título é Poppins. E-mail fora da regra parece de
+ *     outro produto.
+ *   · JetBrains Mono nos rótulos -> Poppins caixa alta com respiro. É o rótulo
+ *     que o app usa; monoespaçada não existe no padrão do app.
+ *   · travessão no rótulo -> `·`. O travessão é a marca mais reconhecível de
+ *     texto de IA, e a casa não usa em texto de tela.
+ * O texto passa pelo filtro da casa (`limparVicio`) antes de virar HTML, para o
+ * vício não voltar por aqui.
+ */
+const COR = "#FF751F";           // --dash-brandHi (tema escuro)
+const COR_TEXTO = "#F9F9F9";
+const COR_CORPO = "#A7A7A7";
+const COR_FRACO = "#646464";
+const COR_CARTAO = "#111111";
+const COR_BORDA = "#333333";
+const FONTE = "Poppins,Arial,Helvetica,sans-serif";
 
-/** Fonte da marca, com Arial de rede (alguns clientes não baixam webfont). */
-const FONTE_TITULO = "Unbounded,'Poppins',Arial,sans-serif";
-const FONTE_TEXTO = "Poppins,Arial,sans-serif";
-const FONTE_MONO = "'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace";
+/** O rótulo do cabeçalho de cada passo: "01 · Bem-vindo". */
+const ROTULOS_PT = ["Bem-vindo", "Primeiros passos", "A Arca", "Automatizar", "Como está indo"];
+const ROTULOS_EN = ["Welcome", "First steps", "The Ark", "Automate", "How is it going"];
 
-function moldura(p: Passo, email: string): string {
+/** Textos fixos da moldura, por idioma. */
+const TEXTOS = {
+  pt: {
+    html: "pt-BR",
+    acesso: "Acesso",
+    acesso1: (e: string) =>
+      `Entre com <span style="color:${COR_TEXTO};font-weight:600;">${e}</span>. É por ele que seu acesso é reconhecido.`,
+    acesso2: "Ainda sem senha? Use \"Esqueci minha senha\" na tela de entrada.",
+    copiar: "Se o botão não abrir, copie o link:",
+    motivo: "Você recebeu este e-mail porque foi convidado para o MIRAI OS.",
+    sair: "Não quero mais receber",
+  },
+  en: {
+    html: "en",
+    acesso: "Access",
+    acesso1: (e: string) =>
+      `Sign in with <span style="color:${COR_TEXTO};font-weight:600;">${e}</span>. That is how your access is recognized.`,
+    acesso2: "No password yet? Use \"Forgot my password\" on the sign in screen.",
+    copiar: "If the button does not open, copy the link:",
+    motivo: "You received this email because you were invited to MIRAI OS.",
+    sair: "I do not want to receive this",
+  },
+} as const;
+
+type Idioma = "pt" | "en";
+
+function textospor(idioma: string) {
+  return String(idioma || "").toLowerCase().startsWith("en") ? TEXTOS.en : TEXTOS.pt;
+}
+
+function moldura(p: Passo, email: string, idioma: string = "pt"): string {
+  const t = textospor(idioma);
+  const idiomaOk: Idioma = t === TEXTOS.en ? "en" : "pt";
+  const rotulos = idiomaOk === "en" ? ROTULOS_EN : ROTULOS_PT;
   const linkSaida = `${APP}/descadastrar?e=${encodeURIComponent(email)}&t=${tokenDescadastro(email)}`;
-  const etiqueta = `${String(p.id + 1).padStart(2, "0")} — ${ROTULOS[p.id] || p.titulo}`;
+  const etiqueta = `${String(p.id + 1).padStart(2, "0")} · ${rotulos[p.id] || p.titulo}`;
+  const total = String(reguaDe(idiomaOk).length).padStart(2, "0");
 
   const paragrafos = p.paragrafos
+    .map((x) => limparVicio(x))
     .map(
-      (t) =>
-        `<p style="margin:16px 0 0 0;font-family:${FONTE_TEXTO};font-size:16px;line-height:26px;color:#A7A7A7;">${t}</p>`,
+      (x) =>
+        `<p style="margin:16px 0 0 0;font-family:${FONTE};font-size:16px;line-height:26px;color:${COR_CORPO};">${x}</p>`,
     )
     .join("\n              ");
 
   const nota = p.nota
     ? `
-            <p style="margin:20px 0 0 0;font-family:${FONTE_TEXTO};font-size:13px;line-height:21px;color:#646464;">${p.nota}</p>`
+            <p style="margin:20px 0 0 0;font-family:${FONTE};font-size:13px;line-height:21px;color:${COR_FRACO};">${limparVicio(p.nota)}</p>`
     : "";
 
   const cta = p.cta
@@ -477,55 +632,55 @@ function moldura(p: Passo, email: string): string {
           <td class="px" style="padding:32px 48px ${p.id === 0 ? "40px" : "44px"} 48px;">
             <table role="presentation" class="btn-full" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td style="border-radius:14px;background:#EE7D3A;">
+                <td style="border-radius:14px;background:${COR};">
                   <!--[if mso]>
-                  <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="${p.cta.url}" style="height:52px;v-text-anchor:middle;width:260px;" arcsize="27%" stroke="f" fillcolor="#EE7D3A">
+                  <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="${p.cta.url}" style="height:52px;v-text-anchor:middle;width:260px;" arcsize="27%" stroke="f" fillcolor="${COR}">
                     <w:anchorlock/>
                     <center style="color:#FFFFFF;font-family:Arial,sans-serif;font-size:16px;font-weight:bold;">${p.cta.rotulo}</center>
                   </v:roundrect>
                   <![endif]-->
                   <!--[if !mso]><!-->
-                  <a href="${p.cta.url}" target="_blank" style="display:inline-block;padding:17px 28px;border-radius:14px;background:#EE7D3A;font-family:${FONTE_TEXTO};font-size:16px;line-height:18px;font-weight:600;color:#FFFFFF;">
+                  <a href="${p.cta.url}" target="_blank" style="display:inline-block;padding:17px 28px;border-radius:14px;background:${COR};font-family:${FONTE};font-size:16px;line-height:18px;font-weight:600;color:#FFFFFF;">
                     ${p.cta.rotulo}
                   </a>
                   <!--<![endif]-->
                 </td>
               </tr>
             </table>
-            <p style="margin:28px 0 0 0;font-family:${FONTE_TEXTO};font-size:12px;line-height:19px;color:#646464;">
-              Se o botão não abrir, copie o link:<br>
-              <a href="${p.cta.url}" style="color:#EE7D3A;word-break:break-all;">${p.cta.url}</a>
+            <p style="margin:28px 0 0 0;font-family:${FONTE};font-size:12px;line-height:19px;color:${COR_FRACO};">
+              ${t.copiar}<br>
+              <a href="${p.cta.url}" style="color:${COR};word-break:break-all;">${p.cta.url}</a>
             </p>
           </td>
         </tr>`
     : "";
 
   /* O bloco de ACESSO é do primeiro e-mail: é ele que explica como entrar.
-     Nos passos seguintes a pessoa já entrou — repetir vira ruído. */
+     Nos passos seguintes a pessoa já entrou, repetir vira ruído. */
   const acesso =
     p.id === 0
       ? `
         <!-- Divisória -->
-        <tr><td style="padding:0;"><div style="height:1px;background:#333333;font-size:0;line-height:0;">&nbsp;</div></td></tr>
+        <tr><td style="padding:0;"><div style="height:1px;background:${COR_BORDA};font-size:0;line-height:0;">&nbsp;</div></td></tr>
 
         <!-- Acesso -->
         <tr>
           <td class="px" style="padding:32px 48px 44px 48px;">
-            <p style="margin:0 0 16px 0;font-family:${FONTE_MONO};font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:#646464;">
-              Acesso
+            <p style="margin:0 0 16px 0;font-family:${FONTE};font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:${COR_FRACO};">
+              ${t.acesso}
             </p>
 
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td width="20" valign="top" style="width:20px;padding-top:9px;"><div style="width:6px;height:6px;background:#EE7D3A;font-size:0;line-height:0;">&nbsp;</div></td>
-                <td style="padding-bottom:10px;font-family:${FONTE_TEXTO};font-size:15px;line-height:24px;color:#F9F9F9;">
-                  Entre com <span style="color:#F9F9F9;font-weight:600;">${email}</span>. É por ele que seu acesso é reconhecido.
+                <td width="20" valign="top" style="width:20px;padding-top:9px;"><div style="width:6px;height:6px;background:${COR};font-size:0;line-height:0;">&nbsp;</div></td>
+                <td style="padding-bottom:10px;font-family:${FONTE};font-size:15px;line-height:24px;color:${COR_TEXTO};">
+                  ${t.acesso1(email)}
                 </td>
               </tr>
               <tr>
-                <td width="20" valign="top" style="width:20px;padding-top:9px;"><div style="width:6px;height:6px;border:1px solid #646464;font-size:0;line-height:0;">&nbsp;</div></td>
-                <td style="font-family:${FONTE_TEXTO};font-size:15px;line-height:24px;color:#A7A7A7;">
-                  Ainda sem senha? Use “Esqueci minha senha” na tela de entrada.
+                <td width="20" valign="top" style="width:20px;padding-top:9px;"><div style="width:6px;height:6px;border:1px solid ${COR_FRACO};font-size:0;line-height:0;">&nbsp;</div></td>
+                <td style="font-family:${FONTE};font-size:15px;line-height:24px;color:${COR_CORPO};">
+                  ${t.acesso2}
                 </td>
               </tr>
             </table>
@@ -534,7 +689,7 @@ function moldura(p: Passo, email: string): string {
       : "";
 
   return `<!DOCTYPE html>
-<html lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<html lang="${t.html}" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -545,7 +700,7 @@ function moldura(p: Passo, email: string): string {
 <meta name="supported-color-schemes" content="dark">
 <title>${p.titulo}</title>
 <!--[if !mso]><!-->
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500&family=Poppins:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <!--<![endif]-->
 <!--[if mso]>
 <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
@@ -561,7 +716,7 @@ function moldura(p: Passo, email: string): string {
   @media screen and (max-width:620px) {
     .container { width:100%!important; }
     .px { padding-left:24px!important; padding-right:24px!important; }
-    .h1 { font-size:28px!important; line-height:32px!important; }
+    .h1 { font-size:26px!important; line-height:32px!important; }
     .hide-m { display:none!important; }
     .btn-full { width:100%!important; }
     .btn-full a { display:block!important; text-align:center!important; }
@@ -572,7 +727,7 @@ function moldura(p: Passo, email: string): string {
 
 <!-- Preheader -->
 <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#000000;opacity:0;">
-  ${p.chamada}
+  ${limparVicio(p.chamada)}
   &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
 </div>
 
@@ -589,11 +744,11 @@ function moldura(p: Passo, email: string): string {
           <tr>
             <td valign="middle">
               <a href="${APP}" target="_blank" style="display:inline-block;">
-                <img src="${LOGO}" width="132" height="26" alt="MIRAI" style="display:block;width:132px;height:26px;border:0;outline:none;font-family:Arial,sans-serif;font-size:20px;font-weight:bold;letter-spacing:3px;color:#F9F9F9;">
+                <img src="${LOGO}" width="132" height="26" alt="MIRAI" style="display:block;width:132px;height:26px;border:0;outline:none;font-family:Arial,sans-serif;font-size:20px;font-weight:bold;letter-spacing:3px;color:${COR_TEXTO};">
               </a>
             </td>
-            <td class="hide-m" align="right" valign="middle" style="font-family:${FONTE_MONO};font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:#646464;">
-              MIRAI OS · ${String(p.id + 1).padStart(2, "0")}/${String(PASSOS.length).padStart(2, "0")}
+            <td class="hide-m" align="right" valign="middle" style="font-family:${FONTE};font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:${COR_FRACO};">
+              MIRAI OS · ${String(p.id + 1).padStart(2, "0")}/${total}
             </td>
           </tr>
         </table>
@@ -602,22 +757,22 @@ function moldura(p: Passo, email: string): string {
 
     <!-- Cartão -->
     <tr><td>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;background:#111111;border:1px solid #333333;border-radius:24px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;background:${COR_CARTAO};border:1px solid ${COR_BORDA};border-radius:24px;">
         <tr>
           <td class="px" style="padding:48px 48px 0 48px;">
 
             <!-- Eyebrow com marcador quadrado -->
             <table role="presentation" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td width="8" valign="middle" style="width:8px;"><div style="width:8px;height:8px;background:#EE7D3A;font-size:0;line-height:0;">&nbsp;</div></td>
-                <td valign="middle" style="padding-left:12px;font-family:${FONTE_MONO};font-size:13px;font-weight:500;letter-spacing:1.8px;text-transform:uppercase;color:#EE7D3A;">
+                <td width="8" valign="middle" style="width:8px;"><div style="width:8px;height:8px;background:${COR};font-size:0;line-height:0;">&nbsp;</div></td>
+                <td valign="middle" style="padding-left:12px;font-family:${FONTE};font-size:12px;font-weight:500;letter-spacing:1.8px;text-transform:uppercase;color:${COR};">
                   ${etiqueta}
                 </td>
               </tr>
             </table>
 
-            <h1 class="h1" style="margin:24px 0 0 0;font-family:${FONTE_TITULO};font-size:34px;line-height:38px;font-weight:500;letter-spacing:-0.7px;color:#F9F9F9;">
-              ${p.titulo}
+            <h1 class="h1" style="margin:24px 0 0 0;font-family:${FONTE};font-size:30px;line-height:38px;font-weight:600;letter-spacing:-0.4px;color:${COR_TEXTO};">
+              ${limparVicio(p.titulo)}
             </h1>
 
             <div style="padding-bottom:${p.cta ? "0" : "44px"};">
@@ -633,12 +788,12 @@ function moldura(p: Passo, email: string): string {
       <td class="px" style="padding:28px 8px 0 8px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
           <tr>
-            <td valign="top" style="font-family:${FONTE_TEXTO};font-size:12px;line-height:20px;color:#646464;">
-              Você recebeu este e-mail porque foi convidado para o MIRAI OS.<br>
-              <a href="${linkSaida}" style="color:#A7A7A7;text-decoration:underline;">Não quero mais receber</a>
+            <td valign="top" style="font-family:${FONTE};font-size:12px;line-height:20px;color:${COR_FRACO};">
+              ${t.motivo}<br>
+              <a href="${linkSaida}" style="color:${COR_CORPO};text-decoration:underline;">${t.sair}</a>
             </td>
-            <td class="hide-m" align="right" valign="top" style="font-family:${FONTE_MONO};font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#646464;">
-              <a href="${APP}" style="color:#646464;">app.miraiassistant.com</a>
+            <td class="hide-m" align="right" valign="top" style="font-family:${FONTE};font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:${COR_FRACO};">
+              <a href="${APP}" style="color:${COR_FRACO};">app.miraiassistant.com</a>
             </td>
           </tr>
         </table>
@@ -653,21 +808,22 @@ function moldura(p: Passo, email: string): string {
 </html>`;
 }
 
-/** Versão em texto puro — para quem não abre HTML e para os filtros de spam. */
-function textoPuro(p: Passo, email: string): string {
+/** Versão em texto puro, para quem não abre HTML e para os filtros de spam. */
+function textoPuro(p: Passo, email: string, idioma: string = "pt"): string {
+  const t = textospor(idioma);
   const link = `${APP}/descadastrar?e=${encodeURIComponent(email)}&t=${tokenDescadastro(email)}`;
   return [
     "MIRAI OS",
     "",
-    p.titulo.toUpperCase(),
+    limparVicio(p.titulo).toUpperCase(),
     "",
-    ...p.paragrafos,
+    ...p.paragrafos.map((x) => limparVicio(x)),
     ...(p.cta ? ["", `${p.cta.rotulo}: ${p.cta.url}`] : []),
-    ...(p.nota ? ["", p.nota] : []),
+    ...(p.nota ? ["", limparVicio(p.nota)] : []),
     "",
     "---",
-    "Você recebeu este e-mail porque foi convidado para o MIRAI OS.",
-    `Não quero mais receber: ${link}`,
+    t.motivo,
+    `${t.sair}: ${link}`,
   ].join("\n");
 }
 
@@ -676,9 +832,9 @@ function textoPuro(p: Passo, email: string): string {
  * como chega — sem inscrever ninguém na régua. Para isso ela precisa do mesmo
  * desenho, então estas duas portas existem. O link de descadastro sai de
  * verdade: quem receber o teste pode clicar e conferir que funciona. */
-export function molduraDeTeste(p: Passo, email: string): string {
-  return moldura(p, email);
+export function molduraDeTeste(p: Passo, email: string, idioma: string = "pt"): string {
+  return moldura(p, email, idioma);
 }
-export function textoPuroDeTeste(p: Passo, email: string): string {
-  return textoPuro(p, email);
+export function textoPuroDeTeste(p: Passo, email: string, idioma: string = "pt"): string {
+  return textoPuro(p, email, idioma);
 }

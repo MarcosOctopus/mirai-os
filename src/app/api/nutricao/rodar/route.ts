@@ -16,8 +16,8 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 
-import { enviarEmail, correioConfigurado, remetentePadrao } from "@/lib/email";
-import { PASSOS, molduraDeTeste, rodarNutricao, textoPuroDeTeste } from "@/lib/nutricao";
+import { enviarEmail, correioConfigurado, remetenteDoIdioma } from "@/lib/email";
+import { PASSOS, molduraDeTeste, rodarNutricao, textoPuroDeTeste, reguaDe } from "@/lib/nutricao";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,23 +39,26 @@ export async function POST(req: NextRequest) {
 
   const params = new URL(req.url).searchParams;
   const forcar = params.get("forcar") === "1";
-  const corpo = (await req.json().catch(() => ({}))) as { teste?: string };
+  const corpo = (await req.json().catch(() => ({}))) as { teste?: string; idioma?: string };
 
   // ── conferência do desenho: manda o passo 0 para um endereço só ──────────
   if (corpo.teste) {
     if (!correioConfigurado()) {
       return NextResponse.json({ ok: false, erro: "RESEND_API_KEY não configurada" }, { status: 503 });
     }
-    const p = PASSOS[0];
+    const idioma = String(corpo.idioma || "pt").toLowerCase().startsWith("en") ? "en" : "pt";
+    const p = reguaDe(idioma)[0];
+    const de = remetenteDoIdioma(idioma);
     const r = await enviarEmail({
       para: corpo.teste,
       assunto: `[TESTE] ${p.assunto}`,
-      html: molduraDeTeste(p, corpo.teste),
-      texto: textoPuroDeTeste(p, corpo.teste),
-      etiqueta: "nutricao:teste",
+      html: molduraDeTeste(p, corpo.teste, idioma),
+      texto: textoPuroDeTeste(p, corpo.teste, idioma),
+      de,
+      etiqueta: `nutricao:teste:${idioma}`,
     });
     return NextResponse.json(
-      { ok: r.ok, de: remetentePadrao(), para: corpo.teste, passo: p.id, id: r.ok ? r.id : undefined, erro: r.ok ? undefined : r.erro },
+      { ok: r.ok, de, para: corpo.teste, idioma, passo: p.id, id: r.ok ? r.id : undefined, erro: r.ok ? undefined : r.erro },
       { status: r.ok ? 200 : 502 },
     );
   }
@@ -79,6 +82,6 @@ export async function GET() {
     servico: "nutricao",
     passos: PASSOS.length,
     correio: correioConfigurado() ? "configurado" : "sem chave",
-    de: remetentePadrao(),
+    de: remetenteDoIdioma("pt"),
   });
 }
