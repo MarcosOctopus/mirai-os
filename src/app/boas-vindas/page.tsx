@@ -274,7 +274,7 @@ Depois de conectar, liste as ferramentas que esse servidor expõe e me mostre ap
               >
                 Começar
               </button>
-              <a href="/dashboard" className="text-[13px] text-dash-dim hover:text-dash-fg">
+              <a href="/dashboard/arca" className="text-[13px] text-dash-dim hover:text-dash-fg">
                 pular por agora
               </a>
             </div>
@@ -473,10 +473,10 @@ Depois de conectar, liste as ferramentas que esse servidor expõe e me mostre ap
                 </div>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <a
-                    href="/dashboard"
+                    href="/dashboard/arca"
                     className="inline-flex h-11 items-center rounded-[12px] bg-dash-brand px-5 text-[14px] font-medium text-dash-side"
                   >
-                    Ir para o chat
+                    Ir para a Arca
                   </a>
                   <a href="/dashboard/acervo" className="text-[13px] text-dash-dim hover:text-dash-fg">
                     ver meu acervo

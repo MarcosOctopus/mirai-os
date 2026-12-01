@@ -50,6 +50,35 @@ import { estadoNoMapa, normalizar, usarVisibilidade } from "@/lib/visibilidade-c
 import { Sininho } from "./Sininho";
 import SeletorEscopo from "./SeletorEscopo";
 
+/** O chão de quem ainda não tem as ferramentas liberadas (01/12/2026). */
+export const CAMINHO_ARCA = "/dashboard/arca";
+
+/**
+ * Quem bate numa ferramenta fechada vai para a Arca — não fica parado.
+ *
+ * Dono (01/12/2026): *"mesmo se ele pular, ele vai pra Arca direito. Não vou
+ * deixar os sistemas livres ainda, as ferramentas. Só no futuro."*
+ *
+ * Antes disso o app mostrava um aviso "em breve" e deixava a pessoa numa tela
+ * vazia, sem caminho. Agora ela cai na Arca, que é o que existe para usar hoje.
+ */
+function LevandoParaArca() {
+  const router = useRouter();
+  useEffect(() => {
+    router.replace(CAMINHO_ARCA);
+  }, [router]);
+  return (
+    <div className="rounded-[20px] border border-dashed border-dash-hair/[0.12] bg-dash-card/60 px-6 py-8">
+      <span className="inline-flex rounded-full bg-dash-raise px-3 py-1 text-[11px] uppercase tracking-[0.16em] text-dash-muted">
+        levando você para a Arca
+      </span>
+      <p className="mt-4 max-w-[560px] text-[15px] leading-[1.6] text-dash-fg/85">
+        Esta parte ainda não está liberada. Você continua na Arca, que já está pronta.
+      </p>
+    </div>
+  );
+}
+
 type Item = {
   label: string;
   href?: string;
@@ -351,18 +380,26 @@ export default function Shell({
   // O DONO VÊ TUDO SEMPRE — inclusive o que ele mesmo marcou como oculto. O
   // `ehDono` vem da SESSÃO; a prop da página é atalho e pode faltar.
   const souDono = Boolean(usuario?.ehDono) || donoDaApi;
-  // OCULTO some para quem não é dono; EM BREVE vira selo (e não abre).
+
+  // "EM BREVE" SAI DO MENU (01/12/2026).
+  //
+  // O dono pediu isto DUAS vezes, com as mesmas palavras. Em 19/11: *"colocar em
+  // breve pra galera NÃO ver porque não está pronto"*. Em 01/12, olhando o menu:
+  // *"mesmo colocando em breve o chat e o ORB aparecem pra todo mundo"*.
+  //
+  // A versão anterior mantinha o item na lista com um selo "em breve" — bonito,
+  // e contra o pedido. Quem marca quer o item FORA DA VISTA. Agora:
+  //   publico  → aparece e abre
+  //   em_breve → NÃO aparece no menu (e quem chegar pelo link vai para a Arca)
+  //   oculto   → NÃO aparece (idem)
+  // Os dois estados continuam distintos no arquivo, para o dia em que a
+  // vitrine "em breve" fizer sentido de verdade.
   const visiveis = (lista: Item[]) =>
-    lista
-      .map((i) => {
-        if (!i.href || souDono) return i;
-        return estadoNoMapa(visib, i.href) === "em_breve" ? { ...i, emBreve: true } : i;
-      })
-      .filter((i) => {
-        if (i.soDono && !souDono) return false;
-        if (i.href && !souDono && estadoNoMapa(visib, i.href) === "oculto") return false;
-        return true;
-      });
+    lista.filter((i) => {
+      if (i.soDono && !souDono) return false;
+      if (!i.href || souDono) return true;
+      return estadoNoMapa(visib, i.href) === "publico";
+    });
 
   // Histórico: a MESMA lista do chat (módulo compartilhado). Carrega uma vez.
   useEffect(() => {
@@ -725,17 +762,16 @@ export default function Shell({
           </header>
 
           <div className={cheio ? "min-h-0 flex-1" : "mt-8"}>
-            {!souDono && ["em_breve", "oculto"].includes(estadoNoMapa(visib, caminho)) ? (
-              /* Marcar no admin não pode ser só cosmético: quem não é dono bate
-                 num aviso curto em vez de entrar numa tela inacabada. */
-              <div className="rounded-[20px] border border-dashed border-dash-hair/[0.12] bg-dash-card/60 px-6 py-8">
-                <span className="inline-flex rounded-full bg-dash-raise px-3 py-1 text-[11px] uppercase tracking-[0.16em] text-dash-muted">
-                  em breve
-                </span>
-                <p className="mt-4 max-w-[560px] text-[15px] leading-[1.6] text-dash-fg/85">
-                  Esta parte ainda está sendo construída. Ela aparece aqui quando estiver pronta.
-                </p>
-              </div>
+            {!souDono &&
+            caminho !== CAMINHO_ARCA &&
+            (caminho === "/" || ["em_breve", "oculto"].includes(estadoNoMapa(visib, caminho))) ? (
+              /* Marcar no admin não pode ser só cosmético (01/12/2026): quem não
+                 é dono não recebe mais uma tela vazia de aviso — é levado para a
+                 Arca. O aviso seco deixava a pessoa parada, sem caminho.
+                 A RAIZ entra na lista junto: `/` é o chat/Orb, e ele também não
+                 está liberado. Quando as ferramentas abrirem, basta tirar esta
+                 condição `caminho === "/"` — o resto continua no admin. */
+              <LevandoParaArca />
             ) : (
               children
             )}
@@ -768,8 +804,9 @@ function MenuDaConta({
   const souDono = Boolean(usuario?.ehDono) || donoDaApi;
   const itens = SECUNDARIO.filter((i) => {
     if (i.soDono && !souDono) return false;
-    if (i.href && !souDono && estadoNoMapa(visib, i.href) === "oculto") return false;
-    return true;
+    if (!i.href || souDono) return true;
+    // Mesma regra do menu principal (01/12/2026): em_breve e oculto ficam fora.
+    return estadoNoMapa(visib, i.href) === "publico";
   });
 
   useEffect(() => {
