@@ -271,8 +271,20 @@ export default function CuponsPage() {
         </div>
 
         {erro ? (
-          <div className="rounded-[14px] border border-[#7a2b12] bg-[#1a0d08] px-4 py-3 text-[13px] text-[#ffb59a]">
-            {erro}
+          <div className="flex flex-wrap items-center gap-3 rounded-[14px] border border-[#7a2b12] bg-[#1a0d08] px-4 py-3 text-[13px] text-[#ffb59a]">
+            <span className="min-w-0 flex-1">{erro}</span>
+            {/* Botão de re-tentar (01/12/2026): sem ele, um tropeço de rede deixava
+                o aviso fixo na tela e só recarregando a página inteira. */}
+            <button
+              type="button"
+              onClick={() => {
+                setCarregando(true);
+                void carregar();
+              }}
+              className="shrink-0 rounded-[10px] border border-[#7a2b12] px-3 py-1.5 text-[12px] text-[#ffd9cc] hover:bg-[#24120b]"
+            >
+              {carregando ? "tentando…" : "tentar de novo"}
+            </button>
           </div>
         ) : null}
         {aviso ? (

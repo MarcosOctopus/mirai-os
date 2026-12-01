@@ -68,28 +68,43 @@ export async function chamarPlanoDeControle(
   init: { method?: string; body?: unknown; timeoutMs?: number } = {},
 ): Promise<RespostaPlano> {
   const url = `${basePlanoDeControle()}${caminho}`;
-  try {
-    const res = await fetch(url, {
-      method: init.method || "GET",
-      headers: cabecalhosPlanoDeControle(),
-      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
-      cache: "no-store",
-      signal: AbortSignal.timeout(init.timeoutMs ?? 10000),
-    });
-    const texto = await res.text();
-    let corpo: unknown = {};
-    if (texto.trim()) {
-      try {
-        corpo = JSON.parse(texto);
-      } catch {
-        corpo = { erro: "resposta ilegivel do plano de controle", cru: texto.slice(0, 400) };
+  const metodo = (init.method || "GET").toUpperCase();
+
+  // RETENTATIVA EM LEITURA (01/12/2026). O dono viu "plano de controle
+  // inacessivel: fetch failed" na tela de cupons: era uma unica tentativa, e
+  // pegou a janela em que o container do billing foi reconstruido. Um piscar de
+  // 2 segundos nao pode virar erro na cara dele.
+  //
+  // SO VALE PARA GET: repetir um POST as cegas pode CRIAR O CUPOM DUAS VEZES.
+  // Escrita que falhou volta como falha — quem decide repetir e quem chamou.
+  const tentativas = metodo === "GET" ? 3 : 1;
+  let ultimoErro = "";
+
+  for (let t = 1; t <= tentativas; t++) {
+    try {
+      const res = await fetch(url, {
+        method: metodo,
+        headers: cabecalhosPlanoDeControle(),
+        body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+        cache: "no-store",
+        signal: AbortSignal.timeout(init.timeoutMs ?? 10000),
+      });
+      const texto = await res.text();
+      let corpo: unknown = {};
+      if (texto.trim()) {
+        try {
+          corpo = JSON.parse(texto);
+        } catch {
+          corpo = { erro: "resposta ilegivel do plano de controle", cru: texto.slice(0, 400) };
+        }
       }
+      return { status: res.status, corpo };
+    } catch (e) {
+      ultimoErro = e instanceof Error ? e.message : "falha de rede";
+      if (t < tentativas) await new Promise((r) => setTimeout(r, t === 1 ? 400 : 1200));
     }
-    return { status: res.status, corpo };
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : "falha de rede";
-    return { status: 502, corpo: { error: `plano de controle inacessivel: ${msg}` } };
   }
+  return { status: 502, corpo: { error: `plano de controle inacessivel: ${ultimoErro}` } };
 }
 
 // ─── Capacidades de um tenant (porteira do Arquiteto e afins) ─────────────
