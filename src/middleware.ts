@@ -97,13 +97,6 @@ const PUBLIC_PATHS = [
   // conta — o pedido chega à rota, que fala com a Arca usando o token do Core.
   // Sem esta linha o clique levava 401 e o botão parecia quebrado.
   '/api/convite',
-  // CONSULTA DE CUPOM (01/12/2026): quem compra chega do anúncio SEM conta — a
-  // página de planos é pública e o campo de cupom precisa responder a ele.
-  // Fechar aqui mandaria o visitante para /login e a venda morria na porta.
-  // O que protege esta rota: o CÓDIGO é o segredo, ela só responde por código
-  // exato (sem listagem), não devolve nada de ninguém, e tem freio de 20/min por
-  // IP contra chute. É só ELA — não o prefixo /api/cupom inteiro.
-  '/api/cupom/consultar',
   '/login',
   '/register',
   '/limite', // tela de teto do plano: precisa aparecer de qualquer jeito

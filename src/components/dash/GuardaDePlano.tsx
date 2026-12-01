@@ -32,7 +32,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 /** Telas que nunca expulsam quem não tem plano (ver comentário acima). */
-export const ISENTAS_DE_PLANO = ["/boas-vindas", "/dashboard/arca", "/resgatar"];
+export const ISENTAS_DE_PLANO = ["/boas-vindas", "/dashboard/arca"];
 
 /** Para onde mandar quem não tem plano. */
 export const DESTINO_SEM_PLANO = "/boas-vindas";
