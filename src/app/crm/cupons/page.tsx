@@ -86,11 +86,16 @@ export default function CuponsPage() {
   const [aviso, setAviso] = useState("");
 
   const [codigo, setCodigo] = useState("");
+  // TIPO DO CUPOM (01/12/2026): antes o tipo era DEDUZIDO (100% virava resgate).
+  // O dono pediu para ESCOLHER: dois caminhos no mesmo formulário.
+  //   desconto → link de pagamento com o valor abatido
+  //   resgate  → código que libera o plano sem passar pelo gateway (é 100%)
+  const [modo, setModo] = useState<"desconto" | "resgate">("desconto");
   const [escolhidos, setEscolhidos] = useState<string[]>([...PLANOS_DO_LINK]);
   const [tipo, setTipo] = useState<"percent" | "valor">("percent");
   const [desconto, setDesconto] = useState("20");
   const [expira, setExpira] = useState("");
-  // Campos do cupom de 100% (resgate). Só aparecem quando o desconto zera tudo.
+  // Campos do cupom de resgate. Só aparecem no modo resgate.
   const [liberaDias, setLiberaDias] = useState("30");
   const [semPrazo, setSemPrazo] = useState(false);
   const [usosMax, setUsosMax] = useState("");
@@ -158,23 +163,29 @@ export default function CuponsPage() {
 
   /** Prévia: o preço de cada plano escolhido, já com o desconto. */
   const previa = useMemo(() => {
+    const cheioDe = (pid: string) => Number(planos.find((p) => p.plan_id === pid)?.preco_centavos || 0);
+    // No resgate o preço final é zero por definição, não depende de porcentagem.
+    if (modo === "resgate") {
+      return escolhidos.map((pid) => ({ plan_id: pid, cheio: cheioDe(pid), final: 0 }));
+    }
     if (!numero) return [];
     return escolhidos.map((pid) => {
-      const cheio = Number(planos.find((p) => p.plan_id === pid)?.preco_centavos || 0);
+      const cheio = cheioDe(pid);
       const final =
         tipo === "percent" ? Math.round((cheio * (100 - numero)) / 100) : cheio - Math.round(numero * 100);
       return { plan_id: pid, cheio, final };
     });
-  }, [escolhidos, planos, numero, tipo]);
+  }, [escolhidos, planos, numero, tipo, modo]);
 
-  /** Todo plano escolhido zerou? Então o cupom é de RESGATE, não de link. */
-  const ehResgate = previa.length > 0 && previa.every((p) => p.final <= 0);
+  /** O tipo agora é ESCOLHIDO no topo do formulário, não deduzido do desconto. */
+  const ehResgate = modo === "resgate";
 
-  const podeCriar =
-    codigo.trim().length >= 3 &&
-    escolhidos.length > 0 &&
-    previa.length > 0 &&
-    (ehResgate || previa.every((p) => p.final >= 500));
+  const podeCriar = ehResgate
+    ? codigo.trim().length >= 3 && escolhidos.length > 0
+    : codigo.trim().length >= 3 &&
+      escolhidos.length > 0 &&
+      previa.length > 0 &&
+      previa.every((p) => p.final >= 500);
 
   async function criar() {
     setSalvando(true);
@@ -188,8 +199,9 @@ export default function CuponsPage() {
         body: JSON.stringify({
           codigo,
           plan_ids: escolhidos,
-          desconto_tipo: tipo,
-          desconto: tipo === "percent" ? Math.round(numero) : numero,
+          // No resgate o desconto é sempre 100%: é o que zera o preço.
+          desconto_tipo: ehResgate ? "percent" : tipo,
+          desconto: ehResgate ? 100 : tipo === "percent" ? Math.round(numero) : numero,
           expira_em: expira || null,
           tipo: ehResgate ? "resgate" : "link",
           libera_dias: ehResgate && !semPrazo ? Number(liberaDias) || 30 : null,
@@ -273,6 +285,36 @@ export default function CuponsPage() {
           <section className="rounded-[16px] border border-[#333] bg-[#0A0A0A] p-5">
             <h2 className="text-[13px] uppercase tracking-[0.14em] text-[#646464]">Novo cupom</h2>
 
+            {/* ── tipo do cupom: dois caminhos, escolhidos aqui ─────────────── */}
+            <div className="mt-3 grid grid-cols-2 gap-2 rounded-[12px] bg-[#111] p-1">
+              {(
+                [
+                  { id: "desconto", titulo: "Desconto", linha: "link com valor abatido" },
+                  { id: "resgate", titulo: "Resgate", linha: "libera de graça" },
+                ] as const
+              ).map((m) => {
+                const ativo = modo === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => {
+                      setModo(m.id);
+                      setErro("");
+                    }}
+                    className={`flex flex-col items-start gap-0.5 rounded-[9px] px-3 py-2 text-left transition ${
+                      ativo ? "bg-[#E85002] text-[#0A0A0A]" : "text-[#A7A7A7] hover:bg-[#181818]"
+                    }`}
+                  >
+                    <span className="text-[13.5px] font-medium">{m.titulo}</span>
+                    <span className={`text-[11px] ${ativo ? "text-[#0A0A0A]/75" : "text-[#646464]"}`}>
+                      {m.linha}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="mt-4 flex flex-col gap-4">
               <label className="flex flex-col gap-1.5">
                 <span className="text-[12px] text-[#A7A7A7]">Código</span>
@@ -336,28 +378,37 @@ export default function CuponsPage() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[12px] text-[#A7A7A7]">Desconto em</span>
-                  <select
-                    value={tipo}
-                    onChange={(e) => setTipo(e.target.value as "percent" | "valor")}
-                    className="h-11 rounded-[12px] border border-[#333] bg-[#111] px-3 text-[14px] text-[#F9F9F9] outline-none focus:border-[#E85002]"
-                  >
-                    <option value="percent">% (porcentagem)</option>
-                    <option value="valor">R$ (valor fixo)</option>
-                  </select>
-                </label>
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[12px] text-[#A7A7A7]">{tipo === "percent" ? "Percentual" : "Reais"}</span>
-                  <input
-                    value={desconto}
-                    onChange={(e) => setDesconto(e.target.value)}
-                    inputMode="decimal"
-                    className="h-11 rounded-[12px] border border-[#333] bg-[#111] px-3 text-[14px] text-[#F9F9F9] outline-none focus:border-[#E85002]"
-                  />
-                </label>
-              </div>
+              {!ehResgate ? (
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[12px] text-[#A7A7A7]">Desconto em</span>
+                    <select
+                      value={tipo}
+                      onChange={(e) => setTipo(e.target.value as "percent" | "valor")}
+                      className="h-11 rounded-[12px] border border-[#333] bg-[#111] px-3 text-[14px] text-[#F9F9F9] outline-none focus:border-[#E85002]"
+                    >
+                      <option value="percent">% (porcentagem)</option>
+                      <option value="valor">R$ (valor fixo)</option>
+                    </select>
+                  </label>
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[12px] text-[#A7A7A7]">
+                      {tipo === "percent" ? "Percentual" : "Reais"}
+                    </span>
+                    <input
+                      value={desconto}
+                      onChange={(e) => setDesconto(e.target.value)}
+                      inputMode="decimal"
+                      className="h-11 rounded-[12px] border border-[#333] bg-[#111] px-3 text-[14px] text-[#F9F9F9] outline-none focus:border-[#E85002]"
+                    />
+                  </label>
+                </div>
+              ) : (
+                <p className="rounded-[12px] border border-[#1f4d33] bg-[#0b1712] px-3 py-2.5 text-[12px] leading-[1.55] text-[#9fe3bd]">
+                  Cupom de resgate é 100% por definição: o plano libera sem cobrança, então não há desconto a
+                  escolher.
+                </p>
+              )}
 
               <label className="flex flex-col gap-1.5">
                 <span className="text-[12px] text-[#A7A7A7]">Vale até (opcional)</span>
