@@ -38,19 +38,53 @@ import { capacidadesDoTenant, chamarPlanoDeControle } from "@/lib/plano-controle
  */
 export async function tenantPorEmail(email: string): Promise<string | null> {
   if (!email) return null;
+  const alvo = email.trim().toLowerCase();
   try {
     const r = await chamarPlanoDeControle("/v1/admin/usuarios", { method: "GET" });
-    if (r.status !== 200) return null;
-    const lista = (((r.corpo as { usuarios?: unknown[] })?.usuarios || []) as Array<
+    if (r.status === 200) {
+      const lista = (((r.corpo as { usuarios?: unknown[] })?.usuarios || []) as Array<
+        Record<string, unknown>
+      >);
+      const achado = lista.find(
+        (u) =>
+          String(u.email || "").toLowerCase() === alvo &&
+          (!u.product_id || String(u.product_id) === "mirai"),
+      );
+      const tid = achado && (achado.tenant_id || achado.tenant);
+      if (typeof tid === "string" && tid) return tid;
+    }
+
+    /* ── O CONVIDADO QUE AINDA NÃO TEM CONTA (01/12/2026) ──────────────────
+     *
+     * Dono: *"quero selecionar o plano dele pra quando ele entrar não aparecer
+     * mais a página de planos, já que selecionei um plano"*.
+     *
+     * O plano estava lá, certo e ativo — e mesmo assim a pessoa caía na tabela
+     * de preços. Motivo: `/v1/admin/usuarios` só lista quem JÁ TEM CONTA. O
+     * cliente que o dono acabou de adicionar ainda não tem — a conta dele nasce
+     * no primeiro acesso. Então a busca não achava ninguém e o app concluía
+     * "esta conta não tem plano", fechando o acesso de quem o dono já liberou.
+     *
+     * A verdade sobre convidado mora na ORGANIZAÇÃO, no campo `convite_email`
+     * (é ele que a tela de clientes mostra: "convite para <e-mail>"). Então,
+     * quando a lista de usuários não resolver, procura aqui — mesma régua:
+     * produto `mirai` e o e-mail batendo exatamente.
+     *
+     * Se houver mais de uma organização para o mesmo e-mail (o dono adicionou o
+     * cliente mais de uma vez, e cada tentativa cria uma), PREFERE a que tem
+     * plano: é a que o dono escolheu e enxergou na tela.
+     */
+    const ro = await chamarPlanoDeControle("/v1/admin/organizacoes", { method: "GET" });
+    if (ro.status !== 200) return null;
+    const orgs = (((ro.corpo as { organizacoes?: unknown[] })?.organizacoes || []) as Array<
       Record<string, unknown>
-    >);
-    const alvo = email.trim().toLowerCase();
-    const achado = lista.find(
-      (u) =>
-        String(u.email || "").toLowerCase() === alvo &&
-        (!u.product_id || String(u.product_id) === "mirai"),
+    >).filter(
+      (o) =>
+        String(o.convite_email || "").toLowerCase() === alvo &&
+        (!o.product_id || String(o.product_id) === "mirai"),
     );
-    const tid = achado && (achado.tenant_id || achado.tenant);
+    const comPlano = orgs.find((o) => String(o.plan_id || "").trim());
+    const tid = (comPlano || orgs[0])?.tenant_id;
     return typeof tid === "string" && tid ? tid : null;
   } catch {
     return null;
