@@ -546,28 +546,46 @@ export function listarNutricao(): LinhaNutricao[] {
 const LOGO = `${APP}/email/mirai-logo.png`;
 
 /**
- * A MARCA DO APP, e não a do desenho solto (dono, 01/12/2026: "melhorar com
- * nosso padrão de branding do app").
+ * A MOLDURA DO E-MAIL — o desenho do dono, refinado para o padrão do app
+ * (01/12/2026).
  *
- * O que mudou do arquivo dele para cá, e por quê:
- *   · laranja #EE7D3A -> #FF751F. O do desenho era um laranja avulso; este é o
- *     `--dash-brandHi` do app no tema escuro. A casa é uma cor só.
- *   · Unbounded no título -> Poppins. No app a display (Unbounded) é reservada
- *     aos números grandes; título é Poppins. E-mail fora da regra parece de
- *     outro produto.
- *   · JetBrains Mono nos rótulos -> Poppins caixa alta com respiro. É o rótulo
- *     que o app usa; monoespaçada não existe no padrão do app.
- *   · travessão no rótulo -> `·`. O travessão é a marca mais reconhecível de
- *     texto de IA, e a casa não usa em texto de tela.
- * O texto passa pelo filtro da casa (`limparVicio`) antes de virar HTML, para o
- * vício não voltar por aqui.
+ * O desenho dele deu a ESTRUTURA, e ela fica: fundo preto, cartão, etiqueta com
+ * marcador, título grande, botão na marca, bloco de acesso, rodapé. O que subiu
+ * de nível foi o acabamento, e cada escolha tem razão:
+ *
+ *   · FIO DE LUZ NO TOPO DO CARTÃO (3px na marca). É o mesmo gesto do app
+ *     ("aresta de luz"), e resolve o problema do cartão preto sobre fundo preto:
+ *     sem ele a caixa não existe, só um vazio com borda.
+ *   · UMA COR, vinda do app: #FF751F (`--dash-brandHi`). O desenho usava
+ *     #EE7D3A, um laranja avulso.
+ *   · POPPINS em tudo, porque no app a display (Unbounded) é reservada aos
+ *     números grandes. Título em Poppins 600, corpo em Poppins.
+ *   · ESCALA DE TEXTO COM DOIS PESOS DE LEITURA: o primeiro parágrafo é a
+ *     abertura e vem mais claro (#B8B8BE); os seguintes são apoio (#9A9AA2).
+ *     Antes tudo tinha o mesmo tom, e o olho não sabia onde entrar.
+ *   · O BLOCO DE ACESSO virou PAINEL (#131316 com borda), não texto solto com
+ *     quadradinhos: informação que a pessoa vai usar merece superfície própria.
+ *   · ASSINATURA. Quem escreve é gente ("responda este e-mail, ele cai na minha
+ *     caixa"), então o e-mail termina assinado. E-mail sem assinatura é o que
+ *     mais parece disparo automático.
+ *   · ARMADILHAS DE E-MAIL preservadas do desenho dele: tabela com
+ *     `role="presentation"`, `v:roundrect` para o Outlook desenhar o botão,
+ *     preheader invisível, Arial de rede quando a webfont não carrega, e
+ *     largura 600 que vira 100% no celular.
+ *
+ * O TEXTO passa pelo filtro da casa (`limparVicio`); o HTML NUNCA, porque o
+ * filtro mexe em pontuação e quebraria as URLs.
  */
-const COR = "#FF751F";           // --dash-brandHi (tema escuro)
-const COR_TEXTO = "#F9F9F9";
-const COR_CORPO = "#A7A7A7";
-const COR_FRACO = "#646464";
-const COR_CARTAO = "#111111";
-const COR_BORDA = "#333333";
+const COR = "#FF751F";           // --dash-brandHi (tema escuro do app)
+const TEXTO = "#F5F5F7";
+const ABERTURA = "#B8B8BE";
+const CORPO = "#9A9AA2";
+const FRACO = "#5E5E66";
+const ROTULO = "#6B6B72";
+const FUNDO = "#000000";
+const CARTAO = "#0D0D0F";
+const PAINEL = "#131316";
+const BORDA = "#26262A";
 const FONTE = "Poppins,Arial,Helvetica,sans-serif";
 
 /** O rótulo do cabeçalho de cada passo: "01 · Bem-vindo". */
@@ -580,21 +598,25 @@ const TEXTOS = {
     html: "pt-BR",
     acesso: "Acesso",
     acesso1: (e: string) =>
-      `Entre com <span style="color:${COR_TEXTO};font-weight:600;">${e}</span>. É por ele que seu acesso é reconhecido.`,
+      `Entre com <strong style="color:${TEXTO};font-weight:600;">${e}</strong>. É por ele que seu acesso é reconhecido.`,
     acesso2: "Ainda sem senha? Use \"Esqueci minha senha\" na tela de entrada.",
     copiar: "Se o botão não abrir, copie o link:",
     motivo: "Você recebeu este e-mail porque foi convidado para o MIRAI OS.",
     sair: "Não quero mais receber",
+    assinatura: "Mirai",
+    cargo: "MIRAI OS",
   },
   en: {
     html: "en",
     acesso: "Access",
     acesso1: (e: string) =>
-      `Sign in with <span style="color:${COR_TEXTO};font-weight:600;">${e}</span>. That is how your access is recognized.`,
+      `Sign in with <strong style="color:${TEXTO};font-weight:600;">${e}</strong>. That is how your access is recognized.`,
     acesso2: "No password yet? Use \"Forgot my password\" on the sign in screen.",
     copiar: "If the button does not open, copy the link:",
     motivo: "You received this email because you were invited to MIRAI OS.",
     sair: "I do not want to receive this",
+    assinatura: "Mirai",
+    cargo: "MIRAI OS",
   },
 } as const;
 
@@ -612,47 +634,50 @@ function moldura(p: Passo, email: string, idioma: string = "pt"): string {
   const etiqueta = `${String(p.id + 1).padStart(2, "0")} · ${rotulos[p.id] || p.titulo}`;
   const total = String(reguaDe(idiomaOk).length).padStart(2, "0");
 
+  /* O primeiro parágrafo é abertura; os demais são apoio. Dois tons, e o olho
+     entra pelo lugar certo. */
   const paragrafos = p.paragrafos
-    .map((x) => limparVicio(x))
-    .map(
-      (x) =>
-        `<p style="margin:16px 0 0 0;font-family:${FONTE};font-size:16px;line-height:26px;color:${COR_CORPO};">${x}</p>`,
-    )
-    .join("\n              ");
+    .map((x, idx) => {
+      const cor = idx === 0 ? ABERTURA : CORPO;
+      const tam = idx === 0 ? "16.5px" : "15.5px";
+      const altura = idx === 0 ? "27px" : "26px";
+      return `<p style="margin:${idx === 0 ? "20px" : "14px"} 0 0 0;font-family:${FONTE};font-size:${tam};line-height:${altura};color:${cor};">${limparVicio(x)}</p>`;
+    })
+    .join("\n                ");
 
   const nota = p.nota
     ? `
-            <p style="margin:20px 0 0 0;font-family:${FONTE};font-size:13px;line-height:21px;color:${COR_FRACO};">${limparVicio(p.nota)}</p>`
+                <p style="margin:18px 0 0 0;font-family:${FONTE};font-size:13px;line-height:21px;color:${FRACO};">${limparVicio(p.nota)}</p>`
     : "";
 
   const cta = p.cta
     ? `
-        <!-- CTA -->
-        <tr>
-          <td class="px" style="padding:32px 48px ${p.id === 0 ? "40px" : "44px"} 48px;">
-            <table role="presentation" class="btn-full" cellpadding="0" cellspacing="0" border="0">
-              <tr>
-                <td style="border-radius:14px;background:${COR};">
-                  <!--[if mso]>
-                  <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="${p.cta.url}" style="height:52px;v-text-anchor:middle;width:260px;" arcsize="27%" stroke="f" fillcolor="${COR}">
-                    <w:anchorlock/>
-                    <center style="color:#FFFFFF;font-family:Arial,sans-serif;font-size:16px;font-weight:bold;">${p.cta.rotulo}</center>
-                  </v:roundrect>
-                  <![endif]-->
-                  <!--[if !mso]><!-->
-                  <a href="${p.cta.url}" target="_blank" style="display:inline-block;padding:17px 28px;border-radius:14px;background:${COR};font-family:${FONTE};font-size:16px;line-height:18px;font-weight:600;color:#FFFFFF;">
-                    ${p.cta.rotulo}
-                  </a>
-                  <!--<![endif]-->
-                </td>
-              </tr>
-            </table>
-            <p style="margin:28px 0 0 0;font-family:${FONTE};font-size:12px;line-height:19px;color:${COR_FRACO};">
-              ${t.copiar}<br>
-              <a href="${p.cta.url}" style="color:${COR};word-break:break-all;">${p.cta.url}</a>
-            </p>
-          </td>
-        </tr>`
+          <!-- Botão -->
+          <tr>
+            <td class="px" style="padding:30px 44px 0 44px;">
+              <table role="presentation" class="btn-full" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="border-radius:12px;background:${COR};">
+                    <!--[if mso]>
+                    <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="${p.cta.url}" style="height:52px;v-text-anchor:middle;width:250px;" arcsize="24%" stroke="f" fillcolor="${COR}">
+                      <w:anchorlock/>
+                      <center style="color:#FFFFFF;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;">${p.cta.rotulo}</center>
+                    </v:roundrect>
+                    <![endif]-->
+                    <!--[if !mso]><!-->
+                    <a href="${p.cta.url}" target="_blank" style="display:inline-block;padding:17px 30px;border-radius:12px;background:${COR};font-family:${FONTE};font-size:15px;line-height:18px;font-weight:600;letter-spacing:0.2px;color:#FFFFFF;">
+                      ${p.cta.rotulo}
+                    </a>
+                    <!--<![endif]-->
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:22px 0 0 0;font-family:${FONTE};font-size:11.5px;line-height:19px;color:${FRACO};">
+                ${t.copiar}<br>
+                <a href="${p.cta.url}" style="color:${COR};word-break:break-all;">${p.cta.url}</a>
+              </p>
+            </td>
+          </tr>`
     : "";
 
   /* O bloco de ACESSO é do primeiro e-mail: é ele que explica como entrar.
@@ -660,32 +685,34 @@ function moldura(p: Passo, email: string, idioma: string = "pt"): string {
   const acesso =
     p.id === 0
       ? `
-        <!-- Divisória -->
-        <tr><td style="padding:0;"><div style="height:1px;background:${COR_BORDA};font-size:0;line-height:0;">&nbsp;</div></td></tr>
-
-        <!-- Acesso -->
-        <tr>
-          <td class="px" style="padding:32px 48px 44px 48px;">
-            <p style="margin:0 0 16px 0;font-family:${FONTE};font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:${COR_FRACO};">
-              ${t.acesso}
-            </p>
-
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-              <tr>
-                <td width="20" valign="top" style="width:20px;padding-top:9px;"><div style="width:6px;height:6px;background:${COR};font-size:0;line-height:0;">&nbsp;</div></td>
-                <td style="padding-bottom:10px;font-family:${FONTE};font-size:15px;line-height:24px;color:${COR_TEXTO};">
-                  ${t.acesso1(email)}
-                </td>
-              </tr>
-              <tr>
-                <td width="20" valign="top" style="width:20px;padding-top:9px;"><div style="width:6px;height:6px;border:1px solid ${COR_FRACO};font-size:0;line-height:0;">&nbsp;</div></td>
-                <td style="font-family:${FONTE};font-size:15px;line-height:24px;color:${COR_CORPO};">
-                  ${t.acesso2}
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>`
+          <!-- Acesso (painel próprio) -->
+          <tr>
+            <td class="px" style="padding:26px 44px 0 44px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${PAINEL};border:1px solid ${BORDA};border-radius:14px;">
+                <tr>
+                  <td style="padding:20px 22px;">
+                    <p style="margin:0 0 14px 0;font-family:${FONTE};font-size:10.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:${ROTULO};">
+                      ${t.acesso}
+                    </p>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td width="18" valign="top" style="width:18px;padding-top:9px;"><div style="width:5px;height:5px;background:${COR};font-size:0;line-height:0;">&nbsp;</div></td>
+                        <td style="padding-bottom:9px;font-family:${FONTE};font-size:14.5px;line-height:23px;color:${ABERTURA};">
+                          ${t.acesso1(email)}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td width="18" valign="top" style="width:18px;padding-top:9px;"><div style="width:5px;height:5px;border:1px solid ${ROTULO};font-size:0;line-height:0;">&nbsp;</div></td>
+                        <td style="font-family:${FONTE};font-size:14.5px;line-height:23px;color:${CORPO};">
+                          ${t.acesso2}
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>`
       : "";
 
   return `<!DOCTYPE html>
@@ -698,7 +725,7 @@ function moldura(p: Passo, email: string, idioma: string = "pt"): string {
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
 <meta name="color-scheme" content="dark">
 <meta name="supported-color-schemes" content="dark">
-<title>${p.titulo}</title>
+<title>${limparVicio(p.titulo)}</title>
 <!--[if !mso]><!-->
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <!--<![endif]-->
@@ -708,47 +735,48 @@ function moldura(p: Passo, email: string, idioma: string = "pt"): string {
 <![endif]-->
 <style>
   :root { color-scheme: dark; supported-color-schemes: dark; }
-  body { margin:0; padding:0; width:100%!important; background:#000000; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+  body { margin:0; padding:0; width:100%!important; background:${FUNDO}; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
   table { border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; }
   a { text-decoration:none; }
   a[x-apple-data-detectors] { color:inherit!important; text-decoration:none!important; }
   u + #body a { color:inherit; text-decoration:none; }
+  img { -ms-interpolation-mode:bicubic; }
   @media screen and (max-width:620px) {
     .container { width:100%!important; }
     .px { padding-left:24px!important; padding-right:24px!important; }
-    .h1 { font-size:26px!important; line-height:32px!important; }
+    .h1 { font-size:26px!important; line-height:34px!important; }
     .hide-m { display:none!important; }
     .btn-full { width:100%!important; }
     .btn-full a { display:block!important; text-align:center!important; }
   }
 </style>
 </head>
-<body id="body" style="margin:0;padding:0;background:#000000;">
+<body id="body" style="margin:0;padding:0;background:${FUNDO};">
 
-<!-- Preheader -->
-<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#000000;opacity:0;">
+<!-- Preheader: é o que a caixa de entrada mostra antes de abrir -->
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${FUNDO};opacity:0;">
   ${limparVicio(p.chamada)}
   &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
 </div>
 
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#000000;">
-<tr><td align="center" style="padding:48px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${FUNDO};">
+<tr><td align="center" style="padding:40px 12px;">
 
   <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
   <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
 
-    <!-- Cabeçalho -->
+    <!-- Cabeçalho: marca à esquerda, posição na sequência à direita -->
     <tr>
-      <td class="px" style="padding:0 8px 20px 8px;">
+      <td class="px" style="padding:0 4px 18px 4px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
           <tr>
-            <td valign="middle">
+            <td valign="middle" width="140">
               <a href="${APP}" target="_blank" style="display:inline-block;">
-                <img src="${LOGO}" width="132" height="26" alt="MIRAI" style="display:block;width:132px;height:26px;border:0;outline:none;font-family:Arial,sans-serif;font-size:20px;font-weight:bold;letter-spacing:3px;color:${COR_TEXTO};">
+                <img src="${LOGO}" width="126" height="25" alt="MIRAI" style="display:block;width:126px;height:25px;border:0;outline:none;font-family:Arial,sans-serif;font-size:18px;font-weight:bold;letter-spacing:3px;color:${TEXTO};">
               </a>
             </td>
-            <td class="hide-m" align="right" valign="middle" style="font-family:${FONTE};font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:${COR_FRACO};">
-              MIRAI OS · ${String(p.id + 1).padStart(2, "0")}/${total}
+            <td class="hide-m" align="right" valign="middle" style="font-family:${FONTE};font-size:10.5px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:${ROTULO};">
+              MIRAI OS&nbsp;&nbsp;·&nbsp;&nbsp;${String(p.id + 1).padStart(2, "0")}/${total}
             </td>
           </tr>
         </table>
@@ -757,43 +785,58 @@ function moldura(p: Passo, email: string, idioma: string = "pt"): string {
 
     <!-- Cartão -->
     <tr><td>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;background:${COR_CARTAO};border:1px solid ${COR_BORDA};border-radius:24px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;background:${CARTAO};border:1px solid ${BORDA};border-radius:20px;">
+        <!-- fio de luz na marca: sem ele o cartão preto some no fundo preto -->
+        <tr><td style="height:3px;background:${COR};font-size:0;line-height:0;border-radius:20px 20px 0 0;">&nbsp;</td></tr>
         <tr>
-          <td class="px" style="padding:48px 48px 0 48px;">
+          <td class="px" style="padding:38px 44px 0 44px;">
 
-            <!-- Eyebrow com marcador quadrado -->
+            <!-- Etiqueta: marcador quadrado + posição -->
             <table role="presentation" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td width="8" valign="middle" style="width:8px;"><div style="width:8px;height:8px;background:${COR};font-size:0;line-height:0;">&nbsp;</div></td>
-                <td valign="middle" style="padding-left:12px;font-family:${FONTE};font-size:12px;font-weight:500;letter-spacing:1.8px;text-transform:uppercase;color:${COR};">
+                <td width="6" valign="middle" style="width:6px;"><div style="width:6px;height:6px;background:${COR};font-size:0;line-height:0;">&nbsp;</div></td>
+                <td valign="middle" style="padding-left:10px;font-family:${FONTE};font-size:11px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;color:${COR};">
                   ${etiqueta}
                 </td>
               </tr>
             </table>
 
-            <h1 class="h1" style="margin:24px 0 0 0;font-family:${FONTE};font-size:30px;line-height:38px;font-weight:600;letter-spacing:-0.4px;color:${COR_TEXTO};">
+            <h1 class="h1" style="margin:18px 0 0 0;font-family:${FONTE};font-size:30px;line-height:38px;font-weight:600;letter-spacing:-0.5px;color:${TEXTO};">
               ${limparVicio(p.titulo)}
             </h1>
 
-            <div style="padding-bottom:${p.cta ? "0" : "44px"};">
-              ${paragrafos}${nota}
-            </div>
+                ${paragrafos}${nota}
           </td>
         </tr>${cta}${acesso}
+
+        <!-- Assinatura: quem escreve é gente -->
+        <tr>
+          <td class="px" style="padding:30px 44px 38px 44px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="28" valign="top" style="width:28px;padding-top:2px;"><div style="width:22px;height:1px;background:${COR};font-size:0;line-height:0;">&nbsp;</div></td>
+                <td style="font-family:${FONTE};font-size:14.5px;line-height:20px;color:${TEXTO};font-weight:600;">
+                  ${t.assinatura}<br>
+                  <span style="font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:${ROTULO};">${t.cargo}</span>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
       </table>
     </td></tr>
 
     <!-- Rodapé -->
     <tr>
-      <td class="px" style="padding:28px 8px 0 8px;">
+      <td class="px" style="padding:24px 4px 0 4px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
           <tr>
-            <td valign="top" style="font-family:${FONTE};font-size:12px;line-height:20px;color:${COR_FRACO};">
+            <td valign="top" style="font-family:${FONTE};font-size:11.5px;line-height:19px;color:${FRACO};">
               ${t.motivo}<br>
-              <a href="${linkSaida}" style="color:${COR_CORPO};text-decoration:underline;">${t.sair}</a>
+              <a href="${linkSaida}" style="color:${ROTULO};text-decoration:underline;">${t.sair}</a>
             </td>
-            <td class="hide-m" align="right" valign="top" style="font-family:${FONTE};font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:${COR_FRACO};">
-              <a href="${APP}" style="color:${COR_FRACO};">app.miraiassistant.com</a>
+            <td class="hide-m" align="right" valign="top" style="font-family:${FONTE};font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:${FRACO};">
+              <a href="${APP}" style="color:${FRACO};">app.miraiassistant.com</a>
             </td>
           </tr>
         </table>
@@ -822,6 +865,9 @@ function textoPuro(p: Passo, email: string, idioma: string = "pt"): string {
     ...(p.nota ? ["", limparVicio(p.nota)] : []),
     "",
     "---",
+    t.assinatura,
+    t.cargo,
+    "",
     t.motivo,
     `${t.sair}: ${link}`,
   ].join("\n");
