@@ -346,8 +346,8 @@ export async function POST(req: NextRequest) {
 
   const r = await chamarPlanoDeControle("/v1/admin/organizacoes", { method: "POST", body });
   // O plano de controle explica o motivo em `detail` (FastAPI). Repassar isso como
-  // `error` e o que faz a tela mostrar "papel inválido: dono" em vez de
-  // "a rota respondeu 422" -- erro opaco custou uma tarde de diagnostico.
+  // `error` é o que faz a tela mostrar "papel inválido: dono" em vez de
+  // "a rota respondeu 422" -- erro opaco custou uma tarde de diagnóstico.
   const cru = (r.corpo || {}) as Record<string, unknown>;
   if (r.status >= 400 && !cru.error) {
     const detalhe = cru.detail ?? cru.message;
@@ -358,5 +358,29 @@ export async function POST(req: NextRequest) {
         : `a rota respondeu ${r.status}`;
     return NextResponse.json({ error: texto }, { status: r.status });
   }
+
+  // ── RÉGUA DE NUTRIÇÃO (dono, 01/12/2026) ────────────────────────────────
+  // Cliente criado entra na sequência de acompanhamento. Não é fatal: se a régua
+  // falhar, o cliente existe do mesmo jeito e a tela não pode ficar sem resposta
+  // por causa disso. Quem já estava na régua não reinicia (a inscrição é
+  // idempotente de propósito — senão cada clique recomeçaria a sequência).
+  if (r.status >= 200 && r.status < 300) {
+    try {
+      const { inscrever } = await import("@/lib/nutricao");
+      const res = inscrever({ email, nome: nome || undefined, origem: "cliente-criado", produto });
+      console.log(
+        JSON.stringify({
+          evento: "nutricao.inscricao",
+          hora: new Date().toISOString(),
+          email,
+          entrou: res.inscrito,
+          motivo: res.motivo || null,
+        }),
+      );
+    } catch (e) {
+      console.warn("[nutricao] não inscreveu:", e instanceof Error ? e.message : e);
+    }
+  }
+
   return NextResponse.json(r.corpo as any, { status: r.status });
 }

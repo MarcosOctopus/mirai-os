@@ -97,6 +97,19 @@ const PUBLIC_PATHS = [
   // conta — o pedido chega à rota, que fala com a Arca usando o token do Core.
   // Sem esta linha o clique levava 401 e o botão parecia quebrado.
   '/api/convite',
+  // RÉGUA DE NUTRIÇÃO (dono, 01/12/2026) — as duas pontas que o mundo chama:
+  //   · `/api/nutricao/rodar`      → o cron do host (mesmo desenho do agendador:
+  //                                  confere `x-agendador-segredo` DENTRO da rota)
+  //   · `/api/nutricao/descadastrar` → quem clica no rodapé de um e-mail, vindo
+  //                                  sem sessão. A credencial é o TOKEN do link,
+  //                                  conferido DENTRO da rota contra o HMAC do e-mail.
+  //   · `/api/nutricao/status`     → NÃO entra aqui: exige sessão de dono.
+  // Sem estas linhas o cron tomaria 401 e o descadastro seria uma promessa vazia.
+  '/api/nutricao/rodar',
+  '/api/nutricao/descadastrar',
+  // O LINK do rodapé dos e-mails cai aqui. Público porque quem clica não tem
+  // conta aberta; a página confere o token antes de desenhar o botão.
+  '/descadastrar',
   '/login',
   '/register',
   '/limite', // tela de teto do plano: precisa aparecer de qualquer jeito

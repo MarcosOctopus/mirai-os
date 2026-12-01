@@ -52,6 +52,7 @@ export const ITENS: ItemDoApp[] = [
   { href: "/boas-vindas", label: "Primeiros passos", grupo: "conta" },
   { href: "/admin/intelligence", label: "Intelligence Control", grupo: "admin", soDono: true },
   { href: "/admin/clientes", label: "Clientes", grupo: "admin", soDono: true },
+  { href: "/admin/nutricao", label: "Nutrição", grupo: "admin", soDono: true },
   { href: "/admin/organizacoes", label: "Organizações", grupo: "admin", soDono: true },
   { href: "/admin/visibilidade", label: "Visibilidade", grupo: "admin", soDono: true },
   { href: "/system", label: "Sistema", grupo: "admin", soDono: true },
