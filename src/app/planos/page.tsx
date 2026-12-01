@@ -27,7 +27,16 @@ export const metadata = {
   description: "Escolha o plano do Mirai. Acesso a todas as ferramentas do sistema operacional de IA.",
 };
 
-export default function PlanosPage() {
+export default async function PlanosPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ plano?: string }>;
+}) {
+  // DONO, 01/12/2026: o cadastro é a porta do pagamento. Quem vem da LP chega
+  // aqui com ?plano=<id> e vê o cartão que escolheu já marcado, para reconhecer
+  // o que clicou e concluir sem dúvida.
+  const { plano } = await searchParams;
+
   return (
     <main className="min-h-dvh bg-dash-bg px-5 py-14 text-dash-fg">
       <div className="mx-auto w-full max-w-6xl">
@@ -46,20 +55,28 @@ export default function PlanosPage() {
         </header>
 
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {PLANOS_DO_OS.map((p) => (
+          {PLANOS_DO_OS.map((p) => {
+            const escolhido = plano === p.id;
+            return (
             <section
               key={p.id}
               className={`flex flex-col rounded-[20px] border p-6 transition-all ${
-                p.destaque
-                  ? "border-dash-brand/45 bg-dash-card shadow-[0_0_0_1px_rgba(255,117,31,0.08)]"
-                  : "border-dash-hair/10 bg-dash-card"
+                escolhido
+                  ? "border-dash-brand/60 bg-dash-card shadow-[0_0_0_1px_rgba(255,117,31,0.16)]"
+                  : p.destaque
+                    ? "border-dash-brand/45 bg-dash-card shadow-[0_0_0_1px_rgba(255,117,31,0.08)]"
+                    : "border-dash-hair/10 bg-dash-card"
               }`}
             >
-              {p.destaque && (
+              {escolhido ? (
+                <span className="mb-3 self-start rounded-full bg-dash-brand px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[.14em] text-white">
+                  Você escolheu este
+                </span>
+              ) : p.destaque ? (
                 <span className="mb-3 self-start rounded-full bg-dash-brand/15 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[.14em] text-dash-brand">
                   Mais escolhido
                 </span>
-              )}
+              ) : null}
               <h2 className="text-[19px] font-semibold">{p.nome}</h2>
               <p className="mt-3 flex items-baseline gap-1">
                 <span className="public-sans text-[30px] font-semibold leading-none">
@@ -85,10 +102,11 @@ export default function PlanosPage() {
                     : "border border-dash-hair/15 text-dash-fg hover:border-dash-brand/50"
                 }`}
               >
-                Assinar {p.nome}
+                {escolhido ? "Pagar" : "Assinar"} {p.nome}
               </a>
             </section>
-          ))}
+            );
+          })}
         </div>
 
         <footer className="mt-12 text-center text-[12.5px] leading-relaxed text-dash-dim">

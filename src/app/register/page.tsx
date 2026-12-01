@@ -59,7 +59,15 @@ export default function RegisterPage() {
       // Conta NOVA entra pelos primeiros passos (30/11/2026): é o momento de
       // ativar a conta e ligar a Arca no agente da pessoa. Quem já tem conta
       // continua indo direto pelo /login.
-      router.push("/boas-vindas")
+      // DONO, 01/12/2026: *"toda vez que alguém clica no link de subscribe na LP
+      // ele leva direto pro pagamento, o que não faz sentido. Primeiro ele tem que
+      // se cadastrar e na tela próxima aparecer os planos pra ele clicar em pagar."*
+      //
+      // Quem vem da LP chega com ?plano=<id>: a conta nasce primeiro, e a tela
+      // seguinte é a de planos, com o escolhido destacado. Quem se cadastrou por
+      // conta própria (sem plano) continua indo pelos primeiros passos.
+      const planoEscolhido = new URLSearchParams(window.location.search).get("plano")
+      router.push(planoEscolhido ? `/planos?plano=${encodeURIComponent(planoEscolhido)}` : "/boas-vindas")
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Ocorreu um erro inesperado")
     } finally {
