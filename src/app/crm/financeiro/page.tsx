@@ -326,9 +326,6 @@ export default function FinanceiroPage() {
               <a href="/crm/clientes" className="inline-flex h-12 items-center rounded-[14px] border border-[#333] px-4 text-[14px] text-[#F9F9F9]">
                 Clientes
               </a>
-              <a href="/crm/cupons" className="inline-flex h-12 items-center rounded-[14px] border border-[#333] px-4 text-[14px] text-[#F9F9F9]">
-                Cupons
-              </a>
             </div>
           </div>
 

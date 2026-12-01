@@ -115,7 +115,7 @@ function isPublicPath(pathname: string): boolean {
 // ─── PROTECTED PATHS (need valid token) ───────────────────────────
 // '/' = a presença (orb + conversa). É o MODO CONVERSA: entra-se por dentro,
 // depois do painel — não é porta de rua.
-const PROTECTED_PATHS = ['/dashboard', '/system', '/chat', '/admin', '/crm', '/', '/projetos', '/arquiteto', '/explorar', '/boas-vindas', '/resgatar'];
+const PROTECTED_PATHS = ['/dashboard', '/system', '/chat', '/admin', '/crm', '/', '/projetos', '/arquiteto', '/explorar', '/boas-vindas'];
 
 function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PATHS.some((p) =>
