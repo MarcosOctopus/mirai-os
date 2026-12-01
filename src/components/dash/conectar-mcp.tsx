@@ -62,13 +62,19 @@ export default function ConectarMCP() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setAberto(false);
           }}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-dash-scrim/55 px-4 backdrop-blur-md"
+          className="fixed inset-0 z-[60] overflow-y-auto bg-dash-scrim/55 px-4 py-6 backdrop-blur-md"
         >
+          {/* CENTRALIZA SEM CORTAR. `items-center` num container fixo que não
+              rola corta o TOPO do painel quando o conteúdo passa da altura da
+              tela (dono, 01/12/2026: "tem que abrir no meio, ta la no topo
+              cortado"). Aqui quem rola é o FUNDO, e o painel cresce inteiro:
+              fica centrado quando cabe, e a página rola quando não cabe. */}
+          <div className="flex min-h-full items-center justify-center">
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Conectar ao MCP da Arca"
-            className="relative max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-[30px] border border-dash-hair/[0.18] p-7 text-dash-fg"
+            className="relative w-full max-w-[520px] rounded-[30px] border border-dash-hair/[0.18] p-7 text-dash-fg"
             style={VIDRO}
           >
             <button
@@ -100,6 +106,7 @@ export default function ConectarMCP() {
               </a>
               .
             </p>
+          </div>
           </div>
         </div>,
         document.body,
