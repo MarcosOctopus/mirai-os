@@ -87,7 +87,7 @@ type EstadoTrabalho = {
  * O IP do HOST do runner, visto de dentro do app (a ponte do Docker).
  *
  * O app de servidor de um cliente é publicado NESTE IP — nunca em `0.0.0.0` — e
- * é por ele que o app do MIRAI OS fala com o container do cliente. Derivar da
+ * é por ele que o app do Mirai fala com o container do cliente. Derivar da
  * URL do runner (em vez de fixar) mantém uma verdade só sobre onde o host está.
  */
 export const IP_DO_RUNNER = (() => {
@@ -101,7 +101,7 @@ export const IP_DO_RUNNER = (() => {
 /**
  * O IP em que o app de SERVIDOR do cliente é publicado — a ponte do host.
  *
- * NÃO é `127.0.0.1`: o MIRAI OS roda em CONTÊINER (172.20.6.2), então loopback
+ * NÃO é `127.0.0.1`: o Mirai roda em CONTÊINER (172.20.6.2), então loopback
  * dentro dele é ele mesmo. Ele alcança o host pela ponte — o mesmo caminho que
  * ele já usa para falar com o runner.
  *

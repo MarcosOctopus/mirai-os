@@ -1,5 +1,5 @@
 /**
- * ESCOPOS — quem pode ser dono de um dado no MIRAI OS (modelo corrigido pelo
+ * ESCOPOS — quem pode ser dono de um dado no Mirai (modelo corrigido pelo
  * dono em 13/11/2026).
  *
  * O MODELO ERRADO (que este arquivo existe para não se repetir):

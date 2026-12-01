@@ -1,4 +1,4 @@
-/* Catálogo DECLARATIVO das integrações do MIRAI OS.
+/* Catálogo DECLARATIVO das integrações do Mirai.
  *
  * Regra da spec (docs/INTEGRACOES-SPEC.md): adicionar/remover uma integração é
  * editar ESTE arquivo — nunca a tela. A tela só lê daqui; o popup de API key
@@ -154,7 +154,7 @@ export const CATALOGO: Integracao[] = [
     id: "media-factory",
     nome: "Conteúdo",
     empresa: "Mirai",
-    subtitulo: "Produção de conteúdo e publicação — roda dentro do MIRAI OS",
+    subtitulo: "Produção de conteúdo e publicação — roda dentro do Mirai",
     explicacao: "Produção de conteúdo da sua conta.",
     tipo: "mcp",
     categoria: "mirai",

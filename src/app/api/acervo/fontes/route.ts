@@ -194,7 +194,7 @@ export async function GET(req: NextRequest) {
   // ── O ESTADO GLOBAL É DO DONO (correção 26/11/2026) ─────────────────────────
   // Esta rota lia o estado da fonte do Drive DO DONO (nomes de arquivo, contagem,
   // log da rodada) e devolvia a QUALQUER conta logada: `exigirConta` só confere a
-  // sessão. Na prática, quem tinha conta no MIRAI OS abria Arca → Fontes e via os
+  // sessão. Na prática, quem tinha conta no Mirai abria Arca → Fontes e via os
   // NOMES dos documentos do Drive do dono (relatório de cliente, contrato, proposta).
   // Agora quem não é dono recebe apenas o próprio drive conectado.
   if (!auth.conta.ehDono) {

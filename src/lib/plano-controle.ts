@@ -55,7 +55,7 @@ export function cabecalhosPlanoDeControle(): Record<string, string> {
  *
  * Medido em 13/10/2026: esta funcao checava SO o desvio (`authorization`, do
  * cliente OIDC) e ignorava o caminho PRINCIPAL — o segredo de admin, que e o
- * unico configurado no MIRAI OS. Resultado: dizia "nao configurado" com o app
+ * unico configurado no Mirai. Resultado: dizia "nao configurado" com o app
  * funcionando. Quem manda e quem `cabecalhosPlanoDeControle` de fato devolve. */
 export function planoDeControleConfigurado(): boolean {
   const cab = cabecalhosPlanoDeControle();

@@ -112,7 +112,7 @@ export function CardSkill({
         {rotuloTema(skill.tema)}
       </span>
 
-      {/* TÍTULO HUMANO: o cartão mostra "Mirai OS App", não o slug
+      {/* TÍTULO HUMANO: o cartão mostra "Mirai App", não o slug
           "mirai-os-app". O `title` guarda o nome REAL — display só. */}
       <p
         className="mt-[9px] line-clamp-2 text-[13px] font-semibold leading-[1.25] tracking-[-0.01em] text-dash-fg"

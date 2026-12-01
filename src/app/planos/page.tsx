@@ -1,4 +1,4 @@
-/* PÁGINA DE PLANOS — a porta de compra do MIRAI OS.
+/* PÁGINA DE PLANOS — a porta de compra do Mirai.
  *
  * Dono, 24/11/2026: *"todos os planos o cara só consiga usar qualquer coisa
  * depois que ele pagar"* + *"gere links de plano por plano pra colocar nos planos
@@ -23,8 +23,8 @@ import Link from "next/link";
 import { PLANOS_DO_OS, reais } from "@/lib/planos-do-os";
 
 export const metadata = {
-  title: "Planos — MIRAI OS",
-  description: "Escolha o plano do MIRAI OS. Acesso a todas as ferramentas do sistema operacional de IA.",
+  title: "Planos — Mirai",
+  description: "Escolha o plano do Mirai. Acesso a todas as ferramentas do sistema operacional de IA.",
 };
 
 export default function PlanosPage() {
@@ -33,7 +33,7 @@ export default function PlanosPage() {
       <div className="mx-auto w-full max-w-6xl">
         <header className="mb-12 text-center">
           <Link href="/" className="text-[13px] text-dash-muted hover:text-dash-fg">
-            MIRAI OS
+            Mirai
           </Link>
           <h1 className="mt-4 text-[30px] font-semibold leading-tight lg:text-[38px]">
             Escolha o seu plano

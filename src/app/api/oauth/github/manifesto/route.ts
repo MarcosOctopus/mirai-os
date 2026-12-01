@@ -43,10 +43,10 @@ export async function GET(req: NextRequest) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mirai OS — criando o app no GitHub…</title>
+<title>Mirai — criando o app no GitHub…</title>
 </head>
 <body>
-<p>Levando você ao GitHub para criar o app do Mirai OS…</p>
+<p>Levando você ao GitHub para criar o app do Mirai…</p>
 <form id="manifesto" method="post" action="${atributo(acao)}">
   <input type="hidden" name="manifest" value="${atributo(json)}">
   <noscript><button type="submit">Continuar no GitHub</button></noscript>

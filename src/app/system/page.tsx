@@ -71,7 +71,7 @@ export default function SystemPage() {
 
       {/* Status bar */}
       <div className="px-6 py-2 border-b border-gray-900 flex gap-6 text-xs flex-wrap">
-        <span>MIRAI OS: <span className={st("mirai_os")}>● {svc.mirai_os}</span></span>
+        <span>Mirai: <span className={st("mirai_os")}>● {svc.mirai_os}</span></span>
         <span>ARCA: <span className={st("arca")}>● {svc.arca}</span></span>
         <span>WHISPER: <span className={st("whisper_stt")}>● {svc.whisper_stt}</span></span>
         <span>CADDY: <span className={st("caddy")}>● {svc.caddy}</span></span>
@@ -100,7 +100,7 @@ export default function SystemPage() {
         {activeTab === "overview" && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Card title="STATUS DO SISTEMA">
-              <Line label="Mirai OS" value={svc.mirai_os || "offline"} color={st("mirai_os")} />
+              <Line label="Mirai" value={svc.mirai_os || "offline"} color={st("mirai_os")} />
               <Line label="Arca" value={svc.arca || "offline"} color={st("arca")} />
               <Line label="Whisper STT" value={svc.whisper_stt || "offline"} color={st("whisper_stt")} />
               <Line label="Agente Mirai" value={svc.hermes || "offline"} color={st("hermes")} />
@@ -120,7 +120,7 @@ export default function SystemPage() {
               <div className="text-xs text-gray-400 space-y-1">
                 <p className="text-cyan-400">USUARIO</p>
                 <p className="text-gray-600">↓ Telegram / Web</p>
-                <p className="text-pink-400">MIRAI OS</p>
+                <p className="text-pink-400">Mirai</p>
                 <p className="text-gray-600">↓ Chat API</p>
                 <p className="text-purple-400">MYAPI (claude-opus-4-8)</p>
                 <p className="text-gray-600">↓ Contexto</p>
@@ -256,7 +256,7 @@ export default function SystemPage() {
 
       {/* Footer */}
       <div className="border-t border-gray-900 px-6 py-3 text-xs text-gray-600 flex justify-between">
-        <span>MIRAI OS v3.0 | System Map</span>
+        <span>Mirai v3.0 | System Map</span>
         <span className="text-gray-700">[conexao estavel]</span>
       </div>
     </div>

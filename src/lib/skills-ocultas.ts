@@ -50,7 +50,7 @@ const PRODUTOS: readonly string[] = [
   /* Mirai Pocket — o device */
   "mirai-pocket-gateway",
   "mirai-pocket-firmware",
-  /* MIRAI OS — o próprio app */
+  /* Mirai — o próprio app */
   "mirai-os-app",
   "mirai-os-awareness",
   "mirai-os-primeira-tela",

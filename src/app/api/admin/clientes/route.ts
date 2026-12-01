@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
  * defesa em profundidade).
  *
  * Por que existe: a aba junta DUAS metades que vivem em bancos diferentes —
- *   (a) a conta no MIRAI OS (`auth.db`: nome, e-mail, como a pessoa ENTRA —
+ *   (a) a conta no Mirai (`auth.db`: nome, e-mail, como a pessoa ENTRA —
  *       Google ou senha — e se o vinculo com o plano de controle ja foi feito);
  *   (b) o plano de controle (organizacao, produto, plano, add-ons, convite).
  *
@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
  *       (pessoa, produto). Quem esta em dois produtos aparece UMA vez, e dentro
  *       dela fica a lista de onde ela esta — cada produto com a sua organizacao
  *       e o seu plano. O defeito medido antes: o dono aparecia duas vezes (CRM
- *       `saaso_pro` + MIRAI OS `mirai_free`) como se fossem DUAS contas, quando
+ *       `saaso_pro` + Mirai `mirai_free`) como se fossem DUAS contas, quando
  *       e a mesma pessoa — "it's the same account". O e-mail e a chave.
  *       `semConta` = organizacoes onde ainda nao ha ninguem (o cliente novo, com
  *       o convite de pe) — quem tem membro no plano de controle aparece como
@@ -60,7 +60,7 @@ type OrgDoControle = {
 type Pessoa = {
   email: string;
   nome: string;
-  /** Como entra no MIRAI OS. Sem conta local, diz o que se sabe. */
+  /** Como entra no Mirai. Sem conta local, diz o que se sabe. */
   entra_por: string;
   conta_id: number | null;
   tenant_local: string | null;
@@ -97,7 +97,7 @@ export async function GET(req: NextRequest) {
   const g = await exigirDono(req);
   if (!g.ok) return g.resposta;
 
-  // ── (a) as contas do MIRAI OS ─────────────────────────────────────
+  // ── (a) as contas do Mirai ─────────────────────────────────────
   const d = db();
   let cruas: any[] = [];
   try {
@@ -199,7 +199,7 @@ export async function GET(req: NextRequest) {
         membros: [],
         desde: u.desde || null,
       };
-      // A pessoa pode nao ter conta no MIRAI OS (entra por outro produto, ou o
+      // A pessoa pode nao ter conta no Mirai (entra por outro produto, ou o
       // convite dela foi aceito num produto so). Ela ENTRA na lista assim mesmo:
       // e gente de verdade no plano de controle, e some-la seria esconder de quem
       // o dono cobra.
@@ -208,7 +208,7 @@ export async function GET(req: NextRequest) {
         ({
           email,
           nome: u.nome || email,
-          entra_por: "sem conta no MIRAI OS",
+          entra_por: "sem conta no Mirai",
           conta_id: null,
           tenant_local: null,
           vinculado: false,

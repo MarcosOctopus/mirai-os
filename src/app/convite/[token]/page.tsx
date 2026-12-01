@@ -124,7 +124,7 @@ export default async function Convite({
           href="/login"
           className="mt-3 inline-flex items-center text-[12px] font-medium text-dash-muted transition hover:text-dash-fg"
         >
-          ou entrar no Mirai OS
+          ou entrar no Mirai
         </a>
       </main>
     );

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-/* TEMA do MIRAI OS — o escuro é o padrão (é a cara da Mirai).
+/* TEMA do Mirai — o escuro é o padrão (é a cara da Mirai).
 
    COMO FUNCIONA: o tema faz UMA coisa só — põe (ou tira) a classe `light` no
    <html>. Todo o resto é CSS: os tokens do padrão Dash viraram variáveis

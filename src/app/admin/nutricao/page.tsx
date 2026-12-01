@@ -82,7 +82,7 @@ export default function NutricaoAdmin() {
       <div className="mx-auto w-full max-w-[980px]">
         <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] uppercase tracking-[.16em] text-dash-brand">Mirai OS</p>
+            <p className="text-[11px] uppercase tracking-[.16em] text-dash-brand">Mirai</p>
             <h1 className="mt-2 text-[26px] font-semibold leading-tight">Nutrição</h1>
             <p className="mt-2 max-w-[560px] text-[13.5px] leading-relaxed text-dash-muted">
               A sequência de acompanhamento de quem foi convidado. Sai uma vez por dia,

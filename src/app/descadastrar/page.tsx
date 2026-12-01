@@ -14,7 +14,7 @@ import { confereToken } from "@/lib/nutricao";
 import ConfirmarDescadastro from "./ConfirmarDescadastro";
 
 export const metadata = {
-  title: "Não quero mais receber — MIRAI OS",
+  title: "Não quero mais receber — Mirai",
   robots: { index: false, follow: false },
 };
 
@@ -32,7 +32,7 @@ export default async function DescadastrarPage({
     <main className="min-h-dvh bg-dash-bg px-5 py-20 text-dash-fg">
       <div className="mx-auto w-full max-w-[560px]">
         <Link href="/" className="text-[12px] uppercase tracking-[.16em] text-dash-brand">
-          MIRAI OS
+          Mirai
         </Link>
 
         {valido ? (
@@ -59,7 +59,7 @@ export default async function DescadastrarPage({
               href="/"
               className="mt-7 inline-flex h-11 items-center rounded-full border border-dash-hair/15 px-6 text-[14px] text-dash-fg hover:border-dash-brand/50"
             >
-              Voltar para o MIRAI OS
+              Voltar para o Mirai
             </Link>
           </>
         )}

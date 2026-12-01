@@ -32,7 +32,7 @@ export type Modulo = {
 type Regra = { chave: string; produto: string; nome: string; descricao: string; areas: string[] };
 
 const REGRAS: Regra[] = [
-  // ── MIRAI OS ────────────────────────────────────────────────────────────
+  // ── Mirai ────────────────────────────────────────────────────────────
   { chave: "mirai.conversa", produto: "mirai", nome: "ORB", descricao: "Conversa com a Mirai, por texto e por voz", areas: ["chat", "voz"] },
   { chave: "mirai.arquiteto", produto: "mirai", nome: "Arquiteto", descricao: "Constrói o projeto junto, do plano ao arquivo", areas: ["arquiteto"] },
   { chave: "mirai.agentes", produto: "mirai", nome: "Agentes e automação", descricao: "Orquestra agentes, roda automação e cria projeto", areas: ["agent", "automation", "project"] },

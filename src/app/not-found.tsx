@@ -38,7 +38,7 @@ export default function NaoEncontrado() {
           color: "#38bdf8",
         }}
       >
-        Mirai OS
+        Mirai
       </p>
 
       <h1 style={{ margin: 0, fontSize: "1.75rem", lineHeight: 1.25, fontWeight: 600 }}>

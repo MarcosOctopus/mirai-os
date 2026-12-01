@@ -1,4 +1,4 @@
-// 🛡️ Mirai OS Middleware — Edge Runtime Compatible
+// 🛡️ Mirai Middleware — Edge Runtime Compatible
 // No Node.js native modules or better-sqlite3 imports allowed
 //
 // ─── REGRA (30/09/2026): /api/* É FECHADO POR PADRÃO ───────────────
@@ -16,7 +16,7 @@ const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'fallback');
 // ─── PUBLIC PATHS (no auth needed) ────────────────────────────────
 const PUBLIC_PATHS = [
   '/api/auth', // entrar/sair: login, register, oauth — precisam ser públicas
-  // PONTE CRM → MIRAI OS: o CRM chama isto server-to-server, SEM sessão de
+  // PONTE CRM → Mirai: o CRM chama isto server-to-server, SEM sessão de
   // navegador. A porta aqui é o SEGREDO compartilhado (`x-mirai-ponte` vs
   // `MIRAI_PONTE_SECRET`), conferido DENTRO da rota em tempo constante. Sem
   // esta linha, o middleware fecharia a rota antes do segredo — a ponte nunca

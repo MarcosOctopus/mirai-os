@@ -1,5 +1,5 @@
 /**
- * Vínculo da conta do MIRAI OS com a Conta Mirai (plano de controle).
+ * Vínculo da conta do Mirai com a Conta Mirai (plano de controle).
  *
  * O PROBLEMA que isto resolve: até aqui, a conta criada neste app nascia com um
  * `tenant_id` LOCAL (`mirai_usr_...`) e o plano de controle não sabia que ela
@@ -61,7 +61,7 @@ async function provisionar(email: string, nome?: string): Promise<Sessao | null>
       display_name: nome || email.split("@")[0],
       // Diz QUAL produto está provisionando. Sem isto o token sai com o
       // primeiro membership da pessoa e o vínculo do segundo produto é
-      // recusado (medido: conta com CRM + MIRAI OS).
+      // recusado (medido: conta com CRM + Mirai).
       product_id: PRODUTO,
     }),
   })

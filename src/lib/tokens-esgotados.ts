@@ -56,7 +56,7 @@ export function mensagemDeTokensEsgotados(usado: number | null, teto: number | n
 
   return [
     situacao,
-    "Seu acesso ao MIRAI OS continua normal: você entra, abre as telas, vê seu acervo, seus projetos e seu CRM. O que fica pausado é só a resposta da IA, até o contador virar no dia 1º.",
+    "Seu acesso ao Mirai continua normal: você entra, abre as telas, vê seu acervo, seus projetos e seu CRM. O que fica pausado é só a resposta da IA, até o contador virar no dia 1º.",
     "Para voltar a usar a IA agora, você tem dois caminhos:\n- subir de plano em /planos\n- ou cadastrar a sua própria chave de IA em /dashboard/chaves",
   ].join("\n\n");
 }

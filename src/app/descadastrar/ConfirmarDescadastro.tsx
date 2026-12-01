@@ -36,7 +36,7 @@ export default function ConfirmarDescadastro({ email, token }: { email: string; 
       <p className="mt-6 text-[15px] leading-relaxed text-dash-fg">
         {recado}
         <br />
-        <span className="text-dash-muted">Você continua com acesso ao MIRAI OS normalmente.</span>
+        <span className="text-dash-muted">Você continua com acesso ao Mirai normalmente.</span>
       </p>
     );
   }

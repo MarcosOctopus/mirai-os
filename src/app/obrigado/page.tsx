@@ -19,7 +19,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 
 export const metadata = {
-  title: "Pagamento confirmado · Payment confirmed — MIRAI OS",
+  title: "Pagamento confirmado · Payment confirmed — Mirai",
   description: "Confirme o e-mail do pagamento para o seu plano ligar.",
 };
 
@@ -68,7 +68,7 @@ const TEXTO = {
     contato: "Fale com a gente",
     depoisContato: "e ligamos o plano no seu cadastro.",
     assunto: "Plano%20pago%20com%20outro%20e-mail",
-    rodape: "MIRAI OS · o seu sistema operacional cognitivo",
+    rodape: "Mirai · o seu sistema operacional cognitivo",
   },
   en: {
     selo: "Payment confirmed",
@@ -98,7 +98,7 @@ const TEXTO = {
     contato: "Talk to us",
     depoisContato: "and we will link the plan to your account.",
     assunto: "Plan%20paid%20with%20another%20email",
-    rodape: "MIRAI OS · your cognitive operating system",
+    rodape: "Mirai · your cognitive operating system",
   },
 } as const;
 

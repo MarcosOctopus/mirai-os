@@ -19,7 +19,7 @@ import { db, getUserById, verifyToken } from "./auth";
 /**
  * OS E-MAILS DO DONO (correção 14/10/2026).
  *
- * O dono tem MAIS DE UMA identidade — a conta do MIRAI OS e a do estúdio — e
+ * O dono tem MAIS DE UMA identidade — a conta do Mirai e a do estúdio — e
  * entrar por qualquer uma delas tem de valer o mesmo. Antes só uma valia, e o
  * efeito medido foi cruel: na outra conta `ehDono` dava `false`, então o chat
  * NÃO consultava a Arca (a memória só desce para o dono) e a Mirai parecia

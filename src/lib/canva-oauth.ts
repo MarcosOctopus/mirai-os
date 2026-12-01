@@ -67,7 +67,7 @@ export function clientId(): string {
   //
   // Duas grafias de propósito (19/10/2026): `CANVA_CLIENT_ID` é o nome que já
   // está no `.env` desde 08/10 (o app Canva existe há semanas); o prefixo
-  // `CANVA_OAUTH_` fica como alternativa explícita para o app do MIRAI OS.
+  // `CANVA_OAUTH_` fica como alternativa explícita para o app do Mirai.
   const env = process.env["CANVA_OAUTH_CLIENT_ID"] || process.env["CANVA_CLIENT_ID"];
   if (env) return env;
   try {
@@ -319,7 +319,7 @@ export async function perfilDoToken(
 /**
  * O TOKEN ESTÁ VIVO? — pergunta ao próprio Canva (`/oauth/introspect`).
  *
- * Por que existe: o selo "conectado" do MIRAI OS não pode ser otimismo. O GitHub
+ * Por que existe: o selo "conectado" do Mirai não pode ser otimismo. O GitHub
  * já aprendeu isso em 16/10/2026 (tela dizia "conectado" com token em 401). Aqui
  * a resposta é do fornecedor, não nossa: `active: true` ou não.
  *

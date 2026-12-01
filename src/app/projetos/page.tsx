@@ -465,7 +465,7 @@ export default function ProjetosPage() {
             value={nomePasta}
             onChange={(e) => setNomePasta(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && void criarPasta()}
-            placeholder="Ex.: Projeto Mirai OS"
+            placeholder="Ex.: Projeto Mirai"
             className="w-full rounded-[10px] border border-dash-line bg-dash-side px-3 py-2.5 text-[13px] text-dash-fg outline-none placeholder:text-dash-dim focus:border-dash-brand"
           />
           <div className="mt-4 flex justify-end gap-2">

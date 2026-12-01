@@ -41,7 +41,7 @@ const SEGREDO = process.env.JWT_SECRET || "dev-fallback-change-me";
 export function manifesto(req: { headers: { get(n: string): string | null } }) {
   const base = basePublica(req);
   return {
-    name: "Mirai OS",
+    name: "Mirai",
     url: base,
     // Para onde o GitHub devolve o `code` depois de criar o app.
     redirect_url: `${base}/api/oauth/github/manifesto/volta`,

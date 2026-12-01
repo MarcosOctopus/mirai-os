@@ -17,7 +17,7 @@ export const maxDuration = 300;
 /**
  * Sincronizador do DRIVE DE TODO MUNDO → acervo de cada um.
  *
- * POR QUE EXISTE (18/11/2026): o dono pediu que o Drive de todo mundo entre na Arca pelo MIRAI OS.
+ * POR QUE EXISTE (18/11/2026): o dono pediu que o Drive de todo mundo entre na Arca pelo Mirai.
  * Cada pessoa conecta o próprio Drive (fluxo /api/oauth/gdrive/*) e ESTA rota percorre as conexões
  * ativas: pega só o que mudou (delta do Google), sobe para a Arca e cria a NOTA CATALOGADA.
  *

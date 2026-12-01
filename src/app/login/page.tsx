@@ -1,6 +1,6 @@
 "use client"
 
-// Tela de entrada do MIRAI OS — referência: Digixcel (replicada item por item).
+// Tela de entrada do Mirai — referência: Digixcel (replicada item por item).
 // Pedido do dono por cima da referência:
 //   DIREITA: a caixa do formulário de cima até embaixo, em vidro translúcido
 //            (glass do iOS novo): Entrar, e-mail, senha, lembrar de mim,
@@ -10,7 +10,7 @@
 // padrão Dash. A logo é pequena e nunca estica (self-start + object-contain).
 import { useState, FormEvent } from "react"
 
-// O VIDRO do MIRAI OS mora num módulo só (src/lib/vidro.ts): login e popup do
+// O VIDRO do Mirai mora num módulo só (src/lib/vidro.ts): login e popup do
 // produto usam o MESMO objeto — nunca um segundo vidro "parecido".
 import { VIDRO } from "@/lib/vidro"
 

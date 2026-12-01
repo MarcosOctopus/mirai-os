@@ -1,6 +1,6 @@
 "use client"
 
-// Cadastro próprio do MIRAI OS — os DOIS caminhos.
+// Cadastro próprio do Mirai — os DOIS caminhos.
 //
 // Decisão do dono (07/out/2026): "quero um criar conta sem google tbm po. tem
 // que ter os dois". Então esta porta oferece conta com e-mail/senha E Google.

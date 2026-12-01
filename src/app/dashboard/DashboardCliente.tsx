@@ -2,7 +2,7 @@
 
 import { useOrigemPublica } from "@/lib/use-origem";
 
-/* /dashboard/connect — a aba INTEGRAÇÕES do MIRAI OS.
+/* /dashboard/connect — a aba INTEGRAÇÕES do Mirai.
  *
  * PORTE FIEL do template ArtDash. O markup é o de
  * /opt/data/cache/scratch/artdash/src/App.tsx (a referência que o Marcos
@@ -783,7 +783,7 @@ function BlocoChavesGithub({ pronta }: { pronta: boolean }) {
 
       <ul className="mt-3 flex flex-col gap-1 text-[11px] leading-[1.5] text-dash-fg/70">
         <li>
-          · <strong>Application name</strong>: Mirai OS
+          · <strong>Application name</strong>: Mirai
         </li>
         <li>
           · <strong>Homepage URL</strong>: {origem}
@@ -990,7 +990,7 @@ function ModalProduto({
         ) : (
           semDestino && (
             <p className="mt-3 text-right text-[11px] text-dash-fg/50">
-              Esta integração roda dentro do MIRAI OS — ainda sem site próprio.
+              Esta integração roda dentro do Mirai — ainda sem site próprio.
             </p>
           )
         )}
@@ -1252,7 +1252,7 @@ export default function IntegracoesPage() {
       }
       if (item.tipo === "mcp") {
         if (item.site) window.open(item.site, "_blank", "noopener");
-        else setAviso("Esta integração roda dentro do MIRAI OS — ainda sem site próprio.");
+        else setAviso("Esta integração roda dentro do Mirai — ainda sem site próprio.");
         return;
       }
       setModal(item);

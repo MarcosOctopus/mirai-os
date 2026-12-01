@@ -1,7 +1,7 @@
 /* Botão "Entrar com Mirai" — peça de identidade do ecossistema.
  *
- * REGRA DE USO: este botão é para os OUTROS PRODUTOS, não para o MIRAI OS.
- * Dentro do MIRAI OS ele é redundante (você já está na Mirai); aqui a entrada é
+ * REGRA DE USO: este botão é para os OUTROS PRODUTOS, não para o Mirai.
+ * Dentro do Mirai ele é redundante (você já está na Mirai); aqui a entrada é
  * e-mail/senha + Google. Lá no produto, é este botão que manda a pessoa para a
  * Conta Mirai — e a Conta Mirai é quem oferece Google, e-mail/senha, e o que
  * vier depois (Apple, passkey, SMS). O produto nunca precisa saber o "como".

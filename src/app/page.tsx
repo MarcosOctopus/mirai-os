@@ -1,6 +1,6 @@
 "use client";
 
-// Primeira tela do MIRAI OS: a CONVERSA ocupa a tela inteira, com o menu ao
+// Primeira tela do Mirai: a CONVERSA ocupa a tela inteira, com o menu ao
 // lado (como ChatGPT/Claude). No topo, um seletor troca entre dois modos no
 // MESMO lugar, sem navegar de página:
 //   • Chat — a conversa por escrito (o mesmo corpo de `/chat`);

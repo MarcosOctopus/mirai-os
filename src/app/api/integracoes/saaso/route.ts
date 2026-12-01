@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 /**
  * Estado da integracao com o Saaso (produto ligado por MCP).
  *
- * A credencial e resolvida na MESMA ordem do resolutor unico do Mirai OS
+ * A credencial e resolvida na MESMA ordem do resolutor unico do Mirai
  * (src/lib/contexto-da-pessoa.ts) — e a mesma que o chat usa hoje:
  *
  *   1. a integracao DA PESSOA (linha 'crm' com credencial),

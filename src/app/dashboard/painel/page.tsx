@@ -1,6 +1,6 @@
 "use client";
 
-/* Painel do MIRAI OS — a porta de entrada de quem está logado.
+/* Painel do Mirai — a porta de entrada de quem está logado.
    Padrão Dash: casca (Shell) + kit. Regra que não muda: nada inventado.
    Conta e organização vêm de /api/auth/me e /api/minha-organizacao; o CRM vem
    do MCP do Saaso (/api/integracoes/saaso); o build vem de /version. */

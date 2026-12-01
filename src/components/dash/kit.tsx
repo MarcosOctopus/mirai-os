@@ -1,4 +1,4 @@
-/* Kit do padrão Dash — a base de TODAS as páginas do MIRAI OS.
+/* Kit do padrão Dash — a base de TODAS as páginas do Mirai.
    Estrutura e linguagem visual vêm do template ArtDash; acento e estados são nossos.
    Componentes puros (sem hooks): servem em página de servidor e de cliente. */
 

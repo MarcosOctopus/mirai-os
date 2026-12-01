@@ -5855,7 +5855,7 @@ function Arquiteto() {
             {/* ── A CAIXA do compositor ──────────────────────────────────────
                 A ESTRUTURA é a da referência que o dono pediu para imitar
                 (caixa arredondada, campo em cima, linha de controles embaixo),
-                mas a PALETA é a do MIRAI OS — a caixa NÃO é branca. Superfície
+                mas a PALETA é a do Mirai — a caixa NÃO é branca. Superfície
                 `bg-dash-side` (o card do próprio chat), borda discreta
                 `border-white/10` (a mesma dos controles de hoje) e raio
                 `rounded-[20px]` (a família arredondada do chat). */}

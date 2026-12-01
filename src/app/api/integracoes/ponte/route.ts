@@ -1,5 +1,5 @@
 /**
- * /api/integracoes/ponte — a PONTE: o CRM avisa o MIRAI OS de uma conexão feita
+ * /api/integracoes/ponte — a PONTE: o CRM avisa o Mirai de uma conexão feita
  * DENTRO dele, sem a pessoa precisar refazer nada na tela do app.
  *
  * CORREÇÃO DO PROBLEMA: o cliente conectou o CRM dentro do próprio CRM (aba

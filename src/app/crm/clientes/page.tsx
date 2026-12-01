@@ -451,7 +451,7 @@ export default function ClientesPage() {
               </SegmentadoItem>
               {Object.entries(produtos).map(([nome, quantos]) => (
                 <SegmentadoItem key={nome} ativo={produto === nome} onClick={() => setProduto(nome)} contagem={quantos}>
-                  {nome === "mirai" ? "MIRAI OS" : nome.toUpperCase()}
+                  {nome === "mirai" ? "Mirai" : nome.toUpperCase()}
                 </SegmentadoItem>
               ))}
             </Segmentado>

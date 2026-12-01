@@ -23,12 +23,12 @@ import JanelaCliente from "@/components/admin/JanelaCliente";
 import { Card, Secao, Selo, Vazio } from "@/components/dash/kit";
 import { IconePlanos, IconeUsuarios } from "@/components/dash/icons";
 
-/* Escopo de agora: só MIRAI OS e CRM são vendidos. Os planos dos outros
+/* Escopo de agora: só Mirai e CRM são vendidos. Os planos dos outros
  * produtos continuam no catálogo, guardados para quando chegarem na fila. */
 const EM_ESCOPO = ["mirai", "saaso"];
 
 const ROTULO_PRODUTO: Record<string, string> = {
-  mirai: "MIRAI OS",
+  mirai: "Mirai",
   saaso: "CRM",
   darkmatter: "Dark Matter",
   pathfinder: "Pathfinder",
@@ -498,7 +498,7 @@ export default function ClientesPage() {
               <Vazio
                 icone={<IconeUsuarios />}
                 titulo="Nenhum cliente ainda"
-                texto="Quando alguém criar conta no MIRAI OS, aparece aqui — e o plano é posto à mão."
+                texto="Quando alguém criar conta no Mirai, aparece aqui — e o plano é posto à mão."
               />
             ) : pessoasFiltradas.length === 0 ? (
               <p className="text-[12.5px] text-dash-dim">Nenhum cliente neste produto ainda.</p>

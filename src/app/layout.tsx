@@ -8,7 +8,7 @@ import "./globals.css";
 // dois lados (`lib/build-no-ar`) — antes eram duas leituras diferentes e a aba
 // recarregava em ciclo.
 export const metadata: Metadata = {
-  title: "MIRAI OS",
+  title: "Mirai",
   description: "Assistente inteligente com memória, voz e visão | Construindo o futuro",
   manifest: "/manifest.json",
   // META DE APP (20/11/2026): a tag `apple-mobile-web-app-capable` está DEPRECIADA

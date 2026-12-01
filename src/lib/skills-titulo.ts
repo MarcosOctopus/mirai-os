@@ -20,7 +20,7 @@
  *   1. NOMES      — tabela CURADA (slug -> nome). Eu li a DESCRIÇÃO real de cada
  *                   skill e escrevi um nome fiel ao que ela FAZ, no idioma do
  *                   original (ex.: `franky` -> "Franky (full-stack mega-agent)";
- *                   `mirai-os-app` -> "Mirai OS (shell, chat e orb)"). Só entra
+ *                   `mirai-os-app` -> "Mirai (shell, chat e orb)"). Só entra
  *                   aqui o que a descrição sustenta — nada de capacidade nova.
  *   2. JÁ HUMANO  — nome com espaço, parêntese ou maiúscula ("Get Shit Done
  *                   (GSD)", "Resumo de reunião") volta INTACTO.
@@ -100,7 +100,7 @@ const SIGLAS: Record<string, string> = {
  */
 const NOMES: Record<string, string> = {
   /* ── skills da CONTA, com descrição PT-BR ── */
-  "mirai-os-app": "Mirai OS (shell, chat e orb)",
+  "mirai-os-app": "Mirai (shell, chat e orb)",
 
   /* ── ecossistema: marca que o slug esconde ── */
   imessage: "iMessage (messages/SMS)",

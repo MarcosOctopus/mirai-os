@@ -1,4 +1,4 @@
-/* O VIDRO do MIRAI OS — a fonte ÚNICA do "glass" da interface.
+/* O VIDRO do Mirai — a fonte ÚNICA do "glass" da interface.
  *
  * Este é exatamente o vidro do login (/login): desfoque forte + saturação +
  * véu claro translúcido + aresta viva (o vidro do iOS novo). O painel do

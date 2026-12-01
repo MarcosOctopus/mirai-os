@@ -1,5 +1,5 @@
 /**
- * O CONTEXTO DA PESSOA — o resolutor único do Mirai OS.
+ * O CONTEXTO DA PESSOA — o resolutor único do Mirai.
  *
  * Regra do dono (07/out/2026, textual):
  *   "as pessoas pluguem seus whatsapps, conecte ao telegram e o chat de voz e

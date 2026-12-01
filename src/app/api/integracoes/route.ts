@@ -64,7 +64,7 @@ function prontidao(catalogo = CATALOGO): Record<string, { pronta: boolean; motiv
         ? { pronta: true }
         : { pronta: false, motivo: "a conexão com o Google ainda não está configurada neste servidor" };
     } else if (i.tipo === "mcp" && !i.site) {
-      mapa[i.id] = { pronta: false, motivo: "roda dentro do MIRAI OS — ainda sem site próprio" };
+      mapa[i.id] = { pronta: false, motivo: "roda dentro do Mirai — ainda sem site próprio" };
     } else if (i.id === "github") {
       /* a conexão do GitHub existe quando o App do GitHub está configurado
          neste servidor (Client ID + Secret). A conexão em si é por projeto. */

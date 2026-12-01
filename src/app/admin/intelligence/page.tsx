@@ -1,5 +1,5 @@
 /**
- * MIRAI OS — Intelligence Control
+ * Mirai — Intelligence Control
  * Sistema universal de gerenciamento de modelos de IA
  * 
  * Acesso: Exclusivo Super Admin (soDono=true)
@@ -10,7 +10,7 @@ import IntelligenceOverview from '@/components/admin/IntelligenceOverview';
 import Shell from '@/components/dash/Shell';
 
 export const metadata: Metadata = {
-  title: 'Intelligence Control | MIRAI OS',
+  title: 'Intelligence Control | Mirai',
   description: 'Gerenciamento universal de modelos de IA',
 };
 

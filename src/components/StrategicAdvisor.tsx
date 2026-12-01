@@ -10,7 +10,7 @@ interface Recommendation {
 const DEFAULT_RECS: Recommendation[] = [
   { text: "Verificar integridade do backup diário — 14h sem confirmação", type: "alert" },
   { text: "Atomic News: produzir 1 vídeo hoje sobre tendências de IA", type: "recommendation" },
-  { text: "MIRAI OS está 92% completo — focar em integração com Arca", type: "insight" },
+  { text: "Mirai está 92% completo — focar em integração com Arca", type: "insight" },
   { text: "Revisar chaves de API — 2 expiram em 7 dias", type: "alert" },
 ];
 

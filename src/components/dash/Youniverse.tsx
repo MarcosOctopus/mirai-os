@@ -292,7 +292,7 @@ export default function Youniverse({
   // o recorte: so as pessoas, so as organizacoes, ou tudo junto.
   const PESSOAIS = new Set(["Pessoas", "01_MARCOS", "Aprendizados", "Timeline", "(raiz)"]);
   const [escopos, setEscopos] = useState<Set<string>>(new Set());
-  // AS ORGANIZACOES VEM DO MIRAI OS (registro da plataforma), nao do acervo: e o
+  // AS ORGANIZACOES VEM DO Mirai (registro da plataforma), nao do acervo: e o
   // que o dono pediu. O acervo so entra como rede de seguranca se a rota faltar.
   const [orgsPlataforma, setOrgsPlataforma] = useState<{ id: string; nome: string; slug: string }[]>([]);
   useEffect(() => {
@@ -334,7 +334,7 @@ export default function Youniverse({
     }
     const tagsDe = (n: (typeof dados.nodes)[number]) =>
       ((n as unknown as { tags?: string[] }).tags || []).map((t) => String(t).toLowerCase());
-    // Fonte principal: organizacoes do MIRAI OS (por nome). Se a rota nao responder,
+    // Fonte principal: organizacoes do Mirai (por nome). Se a rota nao responder,
     // cai no criterio do propio acervo (pasta `Empresas` / tag `empresa`).
     const daPlataforma = orgsPlataforma.map((o) => o.nome).filter(Boolean);
     const nomes = daPlataforma.length

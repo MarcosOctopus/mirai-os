@@ -1,6 +1,6 @@
 "use client";
 
-// Menu do painel (MIRAI OS).
+// Menu do painel (Mirai).
 //
 // Existe porque o painel nasceu sem navegação nenhuma: quem entrava não tinha
 // como ir a lugar algum. No celular vira um botão (hambúrguer) que abre a
@@ -124,7 +124,7 @@ export default function Nav({
         >
       <div className="mb-8 flex items-center justify-between">
         <span className="text-sm font-semibold tracking-[0.2em] text-cyan-200">
-          MIRAI OS
+          Mirai
         </span>
         <button
           type="button"
@@ -218,7 +218,7 @@ export default function Nav({
           href="/dashboard"
           className="text-sm font-semibold tracking-[0.2em] text-cyan-200"
         >
-          MIRAI OS
+          Mirai
         </Link>
         <button
           type="button"
@@ -233,7 +233,7 @@ export default function Nav({
       {/* tela larga: links na linha */}
       <div className="hidden items-center gap-1 px-5 py-2.5 md:flex">
         <span className="mr-4 text-sm font-semibold tracking-[0.2em] text-cyan-200">
-          MIRAI OS
+          Mirai
         </span>
         {primarios.map((i) => (
           <Link key={i.href} href={i.href} className={itemClasse(i)}>

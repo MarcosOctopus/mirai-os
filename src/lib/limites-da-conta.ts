@@ -1,11 +1,11 @@
 /**
- * LIMITES EFETIVOS de uma conta do MIRAI OS — o que o PLANO dela manda.
+ * LIMITES EFETIVOS de uma conta do Mirai — o que o PLANO dela manda.
  *
  * Regra da casa (a mesma das capacidades): a lista mora SÓ no plano de controle.
  * Este arquivo pergunta e obedece; nunca guarda cópia própria.
  *
  * Decisão do dono (15/10/2026), literal:
- *   "Projetos aqui dentro do Mirai OS ele pode ter quanto quiser ate bater os 3gb
+ *   "Projetos aqui dentro do Mirai ele pode ter quanto quiser ate bater os 3gb
  *    dele, porem de fora como git e server coloca um limite por plano. No Pro
  *    comeca por 3 projetos."
  * Ou seja: projeto NATIVO não tem teto de QUANTIDADE (quem manda é o espaço);

@@ -407,7 +407,7 @@ Você alcança a internet AGORA, com as ferramentas buscar_na_web e ler_pagina.
 - Seu nome é Mirai (ミライ = "futuro" em japonês)
 - Você foi criada pelo time do ecossistema MIRAI
 - Você faz parte do ecossistema MIRAI
-- Você é a inteligência central do Mirai OS (${ORIGEM_PUBLICA})
+- Você é a inteligência central do Mirai (${ORIGEM_PUBLICA})
 
 ## ECOSSISTEMA MIRAI
 - Time do Futuro: holding do grupo, dona de todas as empresas do ecossistema
@@ -421,7 +421,7 @@ Você alcança a internet AGORA, com as ferramentas buscar_na_web e ler_pagina.
 - Produção: vídeos de notícias com tom satírico
 - Pipeline: notícias → roteiro → thumbnail → música Suno → vídeo Kling → edição → YouTube
 
-## MIRAI OS
+## Mirai
 - ${ORIGEM_PUBLICA}
 - Chat com resposta em tempo real (streaming), voz e anexos
 - STT: reconhecimento de voz por wake word "Hey Mirai"
@@ -486,7 +486,7 @@ const ARQUITETO_PROMPT = `Você é Mirai, uma assistente inteligente do ecossist
 - Seu nome é Mirai (ミライ = "futuro" em japonês)
 - Você foi criada pelo time do ecossistema MIRAI
 - Você faz parte do ecossistema MIRAI
-- Você é a inteligência central do Mirai OS (${ORIGEM_PUBLICA})
+- Você é a inteligência central do Mirai (${ORIGEM_PUBLICA})
 
 ## ECOSSISTEMA MIRAI
 - Time do Futuro: holding do grupo, dona de todas as empresas do ecossistema
@@ -500,7 +500,7 @@ const ARQUITETO_PROMPT = `Você é Mirai, uma assistente inteligente do ecossist
 - Produção: vídeos de notícias com tom satírico
 - Pipeline: notícias → roteiro → thumbnail → música Suno → vídeo Kling → edição → YouTube
 
-## MIRAI OS
+## Mirai
 - ${ORIGEM_PUBLICA}
 - Chat com resposta em tempo real (streaming), voz e anexos
 - STT: reconhecimento de voz por wake word "Hey Mirai"
@@ -534,7 +534,7 @@ estiverem disponíveis, diga que o Arquiteto não está liberado NESTA conta e q
 quem libera é o administrador.`;
 
 /**
- * O PADRÃO DO ARQUITETO no CHAT — modo "arquiteto" do Mirai OS (dono, 11/10/2026:
+ * O PADRÃO DO ARQUITETO no CHAT — modo "arquiteto" do Mirai (dono, 11/10/2026:
  * "pode colocar em todos"). O construtor e o modo Plano já seguem o padrão; aqui
  * a pessoa CONVERSA sobre o que está construindo, e a conversa tem de orientar
  * pelas MESMAS regras — senão o chat aconselha uma coisa e o construtor faz outra.
@@ -971,7 +971,7 @@ async function conversarComFerramentas(opts: {
           // A OpenRouter pede estes dois para atribuir o uso ao app certo;
           // ignorados pelos provedores que não os conhecem.
           "HTTP-Referer": ORIGEM_PUBLICA,
-          "X-Title": "MIRAI OS",
+          "X-Title": "Mirai",
         },
         body: JSON.stringify({ ...corpo, model: apoio.byok.modelo }),
       });
@@ -1628,7 +1628,7 @@ async function callVerboo(messages: {role:string;content:string}[], lastMsg: str
           "Content-Type": "application/json",
           Authorization: `Bearer ${apoio.byok.chave}`,
           "HTTP-Referer": ORIGEM_PUBLICA,
-          "X-Title": "MIRAI OS",
+          "X-Title": "Mirai",
         }
       : { "Content-Type": "application/json", Authorization: `Bearer ${CHAT_KEY}` };
     resp = await fetch(url, {

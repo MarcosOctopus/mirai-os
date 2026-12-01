@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Consumo de tokens do MIRAI OS — numeros REAIS, medidos por chamada.
+ * Consumo de tokens do Mirai — numeros REAIS, medidos por chamada.
  *
  * Devolve:
  *  - total geral (entrada, saida, total, chamadas);

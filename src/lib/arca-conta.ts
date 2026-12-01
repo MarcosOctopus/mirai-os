@@ -2,7 +2,7 @@
  * A CONTA DA PESSOA NA ARCA — token da PRÓPRIA organização, sem segundo login.
  *
  * O que resolve (dono, 17/11/2026): a Arca é a memória da organização e cada
- * pessoa já entra no MIRAI OS com a conta Mirai. Pedir um segundo login (ou
+ * pessoa já entra no Mirai com a conta Mirai. Pedir um segundo login (ou
  * mandar colar um token) para usar o próprio acervo é trabalho inventado. Aqui
  * a credencial nasce a partir do E-MAIL DA SESSÃO:
  *

@@ -14,8 +14,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * AS ORGANIZACOES DO MIRAI OS — fonte do escopo do ceu da Arca (pedido do dono,
- * 10/11/2026): "quando digo organizacao tem que estar na conta do Mirai OS como
+ * AS ORGANIZACOES DO Mirai — fonte do escopo do ceu da Arca (pedido do dono,
+ * 10/11/2026): "quando digo organizacao tem que estar na conta do Mirai como
  * organizacao". A lista NAO sai do acervo (pasta `Empresas`), sai do REGISTRO DA
  * PLATAFORMA (tabela `organizations` em data/auth.db).
  *

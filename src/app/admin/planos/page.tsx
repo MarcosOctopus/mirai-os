@@ -1,6 +1,6 @@
 "use client";
 
-/* /admin/planos — o painel de PLANOS do MIRAI OS (só o dono).
+/* /admin/planos — o painel de PLANOS do Mirai (só o dono).
  *
  * Mostra e edita, mas NÃO guarda plano nenhum: a fonte da verdade é o plano de
  * controle (serviço de identidade). O navegador só fala com /api/admin/planos;
@@ -17,7 +17,7 @@
  * ícones de traço, nunca emoji. */
 
 
-/* Escopo de agora: só MIRAI OS e CRM são vendidos.
+/* Escopo de agora: só Mirai e CRM são vendidos.
  * Os planos dos outros produtos (Dark Matter, Pathfinder, Media Factory)
  * continuam no registry, guardados para quando chegarem na fila. */
 const EM_ESCOPO = ["mirai", "saaso"];
@@ -110,7 +110,7 @@ function franquiasDoPlano(p: Plano): [string, string][] {
 }
 /** Nome de gente para o produto — o id técnico não é linguagem de quem lê a tela. */
 const PRODUTOS: Record<string, string> = {
-  mirai: "MIRAI OS",
+  mirai: "Mirai",
   saaso: "Saaso CRM",
   darkmatter: "Dark Matter",
   mediafactory: "Media Factory",

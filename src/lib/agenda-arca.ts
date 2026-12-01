@@ -1,8 +1,8 @@
 /**
- * agenda-arca.ts — agendamento do MIRAI OS, na Arca, ISOLADO POR ORGANIZAÇÃO.
+ * agenda-arca.ts — agendamento do Mirai, na Arca, ISOLADO POR ORGANIZAÇÃO.
  *
  * ── O PROBLEMA QUE ESTE ARQUIVO RESOLVE ─────────────────────────────────────
- * O MIRAI OS é multi-tenant: cada cliente tem a sua organização. A Arca, hoje,
+ * O Mirai é multi-tenant: cada cliente tem a sua organização. A Arca, hoje,
  * autentica com UM token (`tokenDaArca()`), e a org vem DESTE token — ou seja,
  * uma org só ("core"). Se o agendamento usasse esse token direto, a agenda do
  * cliente A apareceria para o cliente B. Isso não é bug de tela: é vazamento

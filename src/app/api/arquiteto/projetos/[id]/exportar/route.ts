@@ -85,7 +85,7 @@ function leiaMe(p: ProjetoCompleto, assets: AssetResumo[]): string {
   const linhas: string[] = [
     `# ${p.titulo}`,
     "",
-    `App exportado do **Arquiteto** (MIRAI OS) em ${agora} UTC.`,
+    `App exportado do **Arquiteto** (Mirai) em ${agora} UTC.`,
     "",
     "## Como abrir",
     "",

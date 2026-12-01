@@ -3,7 +3,7 @@
 /**
  * COSMIC AGENT — a peça, sem casca. (pedido do dono, 11/11/2026)
  *
- * "usa esse padrão nosso já do nosso painel MIRAI OS. coloca a fotinha no lugar
+ * "usa esse padrão nosso já do nosso painel Mirai. coloca a fotinha no lugar
  *  da marca. uma fotinha full screen estilo metal slug. deixa junto no synapse:
  *  Integrações, Skills e Cosmic Agent. faz uma cópia exata da página de Skills
  *  para o Cosmic Agent e só adapta. coloca ela em primeiro."

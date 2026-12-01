@@ -12,7 +12,7 @@ interface Project {
 const PROJECTS: Project[] = [
   { name: "SPEACH", progress: 68, color: "#0aefff", status: "stable" },
   { name: "ATOMIC NEWS", progress: 34, color: "#ff6b35", status: "warning" },
-  { name: "MIRAI OS", progress: 92, color: "#00ff87", status: "stable" },
+  { name: "Mirai", progress: 92, color: "#00ff87", status: "stable" },
   { name: "TIME DO FUTURO", progress: 55, color: "#b026ff", status: "warning" },
 ];
 

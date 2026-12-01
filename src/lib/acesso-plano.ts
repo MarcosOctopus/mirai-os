@@ -226,10 +226,10 @@ export async function capacidadesDaConta(conta: Conta): Promise<string[] | null>
 export function recadoDoBloqueio(motivo: MotivoPlano): string {
   switch (motivo) {
     case "sem_vinculo":
-      return "Sua conta ainda não tem plano ativo. Escolha um plano para liberar o MIRAI OS.";
+      return "Sua conta ainda não tem plano ativo. Escolha um plano para liberar o Mirai.";
     case "sem_plano":
-      return "Seu plano atual não inclui o MIRAI OS. Escolha um plano para liberar o acesso.";
+      return "Seu plano atual não inclui o Mirai. Escolha um plano para liberar o acesso.";
     default:
-      return "Escolha um plano para usar o MIRAI OS.";
+      return "Escolha um plano para usar o Mirai.";
   }
 }

@@ -6,7 +6,7 @@
  * `/org/token-servico` da Arca: lá o app pede o acervo da pessoa; aqui a Arca
  * pede a credencial de um provedor que a pessoa conectou no app.
  *
- * POR QUE EXISTE (dono, 23/11/2026): o GitHub conectado por OAuth no MIRAI OS
+ * POR QUE EXISTE (dono, 23/11/2026): o GitHub conectado por OAuth no Mirai
  * morria na porta do app — a Arca não sabia que a conexão existia e o acervo
  * seguia cego (ou usava um `GITHUB_TOKEN` global, que não é de ninguém). Sem esta
  * rota, conectar GitHub nunca virava memória.
