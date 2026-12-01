@@ -13,6 +13,7 @@
  * aparece no estado parado, não só no hover).
  */
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { VIDRO } from "@/lib/vidro";
 import BlocoArca from "@/components/dash/bloco-arca";
 
@@ -50,7 +51,13 @@ export default function ConectarMCP() {
         Conectar MCP
       </button>
 
-      {aberto && (
+      {/* O PAINEL SAI DA ÁRVORE (portal). O botão mora no flutuante do topo da
+          Arca, que tem `-translate-x-1/2`: um ancestral TRANSFORMADO faz o
+          `position: fixed` do filho ser relativo a ELE, não à tela. O painel
+          então encolhia para a largura da barra (dono, 01/12/2026: "tá com a
+          largura errada"). Portal resolve na raiz, e a medida volta a ser a
+          mesma do Connect (520px). */}
+      {aberto && typeof document !== "undefined" && createPortal(
         <div
           onClick={(e) => {
             if (e.target === e.currentTarget) setAberto(false);
@@ -94,7 +101,8 @@ export default function ConectarMCP() {
               .
             </p>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
