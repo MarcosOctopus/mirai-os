@@ -67,25 +67,41 @@ export default function CuponsPage() {
   const [copiado, setCopiado] = useState("");
 
   const carregar = useCallback(async () => {
-    try {
-      const [rc, rp] = await Promise.all([
-        fetch("/api/crm/cupons", { cache: "no-store" }),
-        fetch("/api/admin/planos?acao=planos", { cache: "no-store" }),
-      ]);
-      const dc = await rc.json().catch(() => ({}));
-      if (!rc.ok) throw new Error(dc?.error || `cupons: ${rc.status}`);
-      setCupons(Array.isArray(dc?.cupons) ? dc.cupons : []);
+    // Cada leitura falha por conta própria (01/12/2026). Antes, um erro nos
+    // cupons derrubava o carregamento inteiro e o seletor de Plano ficava VAZIO
+    // sem explicação — o dono viu exatamente isso. Agora a lista de planos
+    // sobrevive mesmo com a cobrança fora do ar, e o recado diz o que falhou.
+    setErro("");
+    const [rc, rp] = await Promise.allSettled([
+      fetch("/api/crm/cupons", { cache: "no-store" }),
+      fetch("/api/admin/planos?acao=planos", { cache: "no-store" }),
+    ]);
 
-      const dp = await rp.json().catch(() => ({}));
-      const lista: Plano[] = Array.isArray(dp) ? dp : Array.isArray(dp?.planos) ? dp.planos : [];
-      const filtrados = lista.filter((p) => PLANOS_DO_LINK.includes(p.plan_id));
-      setPlanos(filtrados.length ? filtrados : PLANOS_DO_LINK.map((id) => ({ plan_id: id })));
-      setErro("");
-    } catch (e) {
-      setErro((e as Error).message);
-    } finally {
-      setCarregando(false);
+    const falhas: string[] = [];
+
+    if (rc.status === "fulfilled") {
+      const dc = await rc.value.json().catch(() => ({}));
+      if (rc.value.ok) setCupons(Array.isArray(dc?.cupons) ? dc.cupons : []);
+      else falhas.push(dc?.error || `cupons: ${rc.value.status}`);
+    } else {
+      falhas.push("cupons: não consegui falar com o servidor");
     }
+
+    let doCatalogo: Plano[] = [];
+    if (rp.status === "fulfilled") {
+      const dp = await rp.value.json().catch(() => ({}));
+      const lista: Plano[] = Array.isArray(dp) ? dp : Array.isArray(dp?.planos) ? dp.planos : [];
+      doCatalogo = lista.filter((p) => PLANOS_DO_LINK.includes(p.plan_id));
+      if (!rp.value.ok && lista.length === 0) falhas.push(dp?.error || `planos: ${rp.value.status}`);
+    } else {
+      falhas.push("planos: não consegui falar com o servidor");
+    }
+    // Sem catálogo do servidor, o formulário ainda funciona com os quatro planos
+    // que aceitam link de pagamento — melhor que um campo vazio e mudo.
+    setPlanos(doCatalogo.length ? doCatalogo : PLANOS_DO_LINK.map((id) => ({ plan_id: id })));
+
+    if (falhas.length) setErro(falhas.join(" · "));
+    setCarregando(false);
   }, []);
 
   useEffect(() => {

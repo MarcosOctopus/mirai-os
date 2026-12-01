@@ -42,29 +42,65 @@ function cabecalhos(): Record<string, string> {
   return limpos;
 }
 
+/**
+ * Chama o serviço de cobrança com UMA repetição.
+ *
+ * Por que (01/12/2026): o dono abriu a tela de cupons e leu só
+ * "cobrança inacessível (TypeError)" — sem causa e sem endereço, impossível de
+ * diagnosticar. O container de cobrança tinha sido reconstruído na noite
+ * anterior, e uma queda de um segundo virou erro na cara dele.
+ * Agora: erro curto de rede repete uma vez, e o que sobra vem com a causa e o
+ * endereço. Erro que não diz onde doeu não é erro, é enigma.
+ */
+async function chamarBilling(
+  caminho: string,
+  init: { method?: string; body?: unknown } = {},
+): Promise<{ ok: true; status: number; corpo: unknown } | { ok: false; mensagem: string }> {
+  const base = baseBilling();
+  const url = `${base}${caminho}`;
+  let ultimo = "";
+  for (let tentativa = 1; tentativa <= 2; tentativa++) {
+    try {
+      const r = await fetch(url, {
+        method: init.method || "GET",
+        headers: cabecalhos(),
+        body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+        cache: "no-store",
+        signal: AbortSignal.timeout(12000),
+      });
+      const texto = await r.text();
+      let corpo: unknown = {};
+      if (texto.trim()) {
+        try {
+          corpo = JSON.parse(texto);
+        } catch {
+          corpo = { detail: texto.slice(0, 200) };
+        }
+      }
+      return { ok: true, status: r.status, corpo };
+    } catch (e) {
+      const erro = e as Error & { cause?: { code?: string; message?: string } };
+      ultimo = `${erro.name}: ${erro.cause?.code || erro.cause?.message || erro.message}`;
+      if (tentativa === 1) await new Promise((r) => setTimeout(r, 400));
+    }
+  }
+  return { ok: false, mensagem: `cobrança inacessível em ${base} (${ultimo})` };
+}
+
 export async function GET(req: NextRequest) {
   const acesso = await exigirDono(req);
   if (!acesso.ok) return acesso.resposta;
 
-  try {
-    const r = await fetch(`${baseBilling()}/v1/billing/cupons`, {
-      headers: cabecalhos(),
-      cache: "no-store",
-    });
-    const corpo = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      return NextResponse.json(
-        { error: corpo?.detail || `cobrança respondeu ${r.status}` },
-        { status: 502 },
-      );
-    }
-    return NextResponse.json(corpo);
-  } catch (e) {
+  const r = await chamarBilling("/v1/billing/cupons");
+  if (!r.ok) return NextResponse.json({ error: r.mensagem }, { status: 502 });
+  if (r.status !== 200) {
+    const d = r.corpo as { detail?: string };
     return NextResponse.json(
-      { error: `cobrança inacessível (${(e as Error).name})` },
+      { error: d?.detail || `cobrança respondeu ${r.status}` },
       { status: 502 },
     );
   }
+  return NextResponse.json(r.corpo);
 }
 
 export async function POST(req: NextRequest) {
@@ -79,32 +115,25 @@ export async function POST(req: NextRequest) {
     expira_em?: string;
   };
 
-  try {
-    const r = await fetch(`${baseBilling()}/v1/billing/cupom`, {
-      method: "POST",
-      headers: cabecalhos(),
-      cache: "no-store",
-      body: JSON.stringify({
-        codigo: corpo.codigo,
-        plan_id: corpo.plan_id,
-        desconto_tipo: corpo.desconto_tipo,
-        desconto: corpo.desconto,
-        expira_em: corpo.expira_em || null,
-        criado_por: acesso.conta?.email || null,
-      }),
-    });
-    const resposta = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      return NextResponse.json(
-        { error: resposta?.detail || `cobrança respondeu ${r.status}` },
-        { status: r.status === 409 || r.status === 422 ? r.status : 502 },
-      );
-    }
-    return NextResponse.json(resposta);
-  } catch (e) {
+  const r = await chamarBilling("/v1/billing/cupom", {
+    method: "POST",
+    body: {
+      codigo: corpo.codigo,
+      plan_id: corpo.plan_id,
+      desconto_tipo: corpo.desconto_tipo,
+      desconto: corpo.desconto,
+      expira_em: corpo.expira_em || null,
+      criado_por: acesso.conta?.email || null,
+    },
+  });
+  if (!r.ok) return NextResponse.json({ error: r.mensagem }, { status: 502 });
+
+  const resposta = r.corpo as { detail?: string };
+  if (r.status !== 200 && r.status !== 201) {
     return NextResponse.json(
-      { error: `cobrança inacessível (${(e as Error).name})` },
-      { status: 502 },
+      { error: resposta?.detail || `cobrança respondeu ${r.status}` },
+      { status: r.status === 409 || r.status === 422 ? r.status : 502 },
     );
   }
+  return NextResponse.json(resposta);
 }
