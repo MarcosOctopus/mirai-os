@@ -20,11 +20,31 @@ const RESEND = "https://api.resend.com";
 
 /** Remetente padrão. O domínio precisa estar verificado no Resend. */
 export function remetentePadrao(): string {
-  return (
+  const cru =
     (process.env.EMAIL_FROM || "").trim() ||
     (process.env.RESEND_FROM_EMAIL || "").trim() ||
-    "Mirai <nao-responda@miraitohope.com>"
-  );
+    "Mirai <nao-responda@miraitohope.com>";
+  // O NOME QUE APARECE NA CAIXA DE ENTRADA (dono, 01/12/2026).
+  // O endereço de envio tem de estar num domínio VERIFICADO no Resend — hoje é o
+  // do Mapa Paper, porque `miraiassistant.com(.br)` ainda não foi verificado lá
+  // (a API recusa com 403 "domain is not verified"). O nome, porém, é livre:
+  // quem recebe lê "MIRAI OS" sem que o produto dependa da verificação.
+  // Quando o domínio do Mirai for verificado, basta trocar EMAIL_FROM e tirar
+  // EMAIL_NOME — nada muda no código.
+  const nome = (process.env.EMAIL_NOME || "").trim() || "MIRAI OS";
+  const dentro = cru.match(/<([^>]+)>/);
+  const endereco = (dentro ? dentro[1] : cru).trim();
+  return `${nome} <${endereco}>`;
+}
+
+/** Endereço puro (sem nome), para quando só o e-mail importa. */
+export function enderecoRemetente(): string {
+  const cru =
+    (process.env.EMAIL_FROM || "").trim() ||
+    (process.env.RESEND_FROM_EMAIL || "").trim() ||
+    "nao-responda@miraitohope.com";
+  const dentro = cru.match(/<([^>]+)>/);
+  return (dentro ? dentro[1] : cru).trim();
 }
 
 /** Para onde as respostas voltam (a caixa de gente de verdade, não a de disparo). */
