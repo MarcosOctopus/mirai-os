@@ -1,5 +1,5 @@
 /**
- * A REGRA DE NUTRIÇÃO — a sequência de e-mails de quem entra no MIRAI OS.
+ * A REGRA DE NUTRIÇÃO — a sequência de e-mails de quem entra no Mirai.
  *
  * Dono, 01/12/2026: *"fazer a regra de nutrição"*. É isto: uma sequência curta,
  * com prazo, que para sozinha. Não é newsletter (essa é o Mapa Paper) e não é
@@ -78,19 +78,19 @@ export const PASSOS: Passo[] = [
     chamada: "Sua conta foi criada. Entre com este e-mail.",
     titulo: "Sua Arca está pronta.",
     paragrafos: [
-      "Sua conta no MIRAI OS está de pé. A Arca é onde o que você escreve, decide e produz fica guardado e volta quando você precisa.",
+      "Sua conta no Mirai está de pé. A Arca é onde o que você escreve, decide e produz fica guardado e volta quando você precisa.",
       "Troque de modelo. Continue de onde parou.",
     ],
-    cta: { rotulo: "Entrar no MIRAI OS", url: `${APP}/login` },
+    cta: { rotulo: "Entrar no Mirai", url: `${APP}/login` },
   },
   {
     id: 1,
     aposDias: 1,
-    assunto: "Ligar o MIRAI OS no que você já usa",
+    assunto: "Ligar o Mirai no que você já usa",
     chamada: "Cinco minutos, e ele passa a ter a sua memória.",
     titulo: "Primeiros passos",
     paragrafos: [
-      "O jeito mais rápido de sentir a diferença é ligar o MIRAI OS no assistente que você já usa. Assim ele para de começar do zero a cada conversa.",
+      "O jeito mais rápido de sentir a diferença é ligar o Mirai no assistente que você já usa. Assim ele para de começar do zero a cada conversa.",
       "Na tela de Primeiros passos estão o endereço e o token para colar. Você faz uma vez e esquece que existe.",
       "Travou em algum ponto? Responda este e-mail. Ele cai na minha caixa, não em um robô.",
     ],
@@ -131,7 +131,7 @@ export const PASSOS: Passo[] = [
     titulo: "Como está indo?",
     paragrafos: [
       "Passaram duas semanas desde que a sua conta foi criada.",
-      "O que está na sua frente hoje que o MIRAI OS ainda não resolveu?",
+      "O que está na sua frente hoje que o Mirai ainda não resolveu?",
       "Responda este e-mail. A leitura é minha, e cada resposta dessas já mudou alguma coisa aqui dentro.",
     ],
     nota: "Este é o último e-mail da sequência. Depois dele eu não escrevo de novo sem você pedir.",
@@ -153,19 +153,19 @@ export const PASSOS_EN: Passo[] = [
     chamada: "Your account is ready. Sign in with this email.",
     titulo: "Your Ark is ready.",
     paragrafos: [
-      "Your MIRAI OS account is up. The Ark is where what you write, decide and produce stays saved, and comes back when you need it.",
+      "Your Mirai account is up. The Ark is where what you write, decide and produce stays saved, and comes back when you need it.",
       "Switch models. Pick up where you left off.",
     ],
-    cta: { rotulo: "Open MIRAI OS", url: `${APP}/login` },
+    cta: { rotulo: "Open Mirai", url: `${APP}/login` },
   },
   {
     id: 1,
     aposDias: 1,
-    assunto: "Connect MIRAI OS to what you already use",
+    assunto: "Connect Mirai to what you already use",
     chamada: "Five minutes, and it gets your memory.",
     titulo: "First steps",
     paragrafos: [
-      "The fastest way to feel the difference is to connect MIRAI OS to the assistant you already use. That way it stops starting from scratch every conversation.",
+      "The fastest way to feel the difference is to connect Mirai to the assistant you already use. That way it stops starting from scratch every conversation.",
       "The First steps screen has the address and the token to paste. You do it once and forget it exists.",
       "Stuck somewhere? Reply to this email. It lands in my inbox, not a robot.",
     ],
@@ -206,7 +206,7 @@ export const PASSOS_EN: Passo[] = [
     titulo: "How is it going?",
     paragrafos: [
       "It has been two weeks since your account was created.",
-      "What is in front of you today that MIRAI OS still does not solve?",
+      "What is in front of you today that Mirai still does not solve?",
       "Reply to this email. I read every answer myself, and each one has already changed something here.",
     ],
     nota: "This is the last email in the sequence. After this one I will not write again unless you ask.",
@@ -601,10 +601,9 @@ const TEXTOS = {
       `Entre com <strong style="color:${TEXTO};font-weight:600;">${e}</strong>. É por ele que seu acesso é reconhecido.`,
     acesso2: "Ainda sem senha? Use \"Esqueci minha senha\" na tela de entrada.",
     copiar: "Se o botão não abrir, copie o link:",
-    motivo: "Você recebeu este e-mail porque foi convidado para o MIRAI OS.",
+    motivo: "Você recebeu este e-mail porque foi convidado para o Mirai.",
     sair: "Não quero mais receber",
     assinatura: "Mirai",
-    cargo: "MIRAI OS",
   },
   en: {
     html: "en",
@@ -613,10 +612,9 @@ const TEXTOS = {
       `Sign in with <strong style="color:${TEXTO};font-weight:600;">${e}</strong>. That is how your access is recognized.`,
     acesso2: "No password yet? Use \"Forgot my password\" on the sign in screen.",
     copiar: "If the button does not open, copy the link:",
-    motivo: "You received this email because you were invited to MIRAI OS.",
+    motivo: "You received this email because you were invited to Mirai.",
     sair: "I do not want to receive this",
     assinatura: "Mirai",
-    cargo: "MIRAI OS",
   },
 } as const;
 
@@ -776,7 +774,7 @@ function moldura(p: Passo, email: string, idioma: string = "pt"): string {
               </a>
             </td>
             <td class="hide-m" align="right" valign="middle" style="font-family:${FONTE};font-size:10.5px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:${ROTULO};">
-              MIRAI OS&nbsp;&nbsp;·&nbsp;&nbsp;${String(p.id + 1).padStart(2, "0")}/${total}
+              Mirai&nbsp;&nbsp;·&nbsp;&nbsp;${String(p.id + 1).padStart(2, "0")}/${total}
             </td>
           </tr>
         </table>
@@ -815,9 +813,8 @@ function moldura(p: Passo, email: string, idioma: string = "pt"): string {
             <table role="presentation" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td width="28" valign="top" style="width:28px;padding-top:2px;"><div style="width:22px;height:1px;background:${COR};font-size:0;line-height:0;">&nbsp;</div></td>
-                <td style="font-family:${FONTE};font-size:14.5px;line-height:20px;color:${TEXTO};font-weight:600;">
-                  ${t.assinatura}<br>
-                  <span style="font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:${ROTULO};">${t.cargo}</span>
+                <td style="font-family:${FONTE};font-size:15px;line-height:22px;color:${TEXTO};font-weight:600;letter-spacing:0.2px;">
+                  ${t.assinatura}
                 </td>
               </tr>
             </table>
@@ -856,7 +853,7 @@ function textoPuro(p: Passo, email: string, idioma: string = "pt"): string {
   const t = textospor(idioma);
   const link = `${APP}/descadastrar?e=${encodeURIComponent(email)}&t=${tokenDescadastro(email)}`;
   return [
-    "MIRAI OS",
+    "Mirai",
     "",
     limparVicio(p.titulo).toUpperCase(),
     "",
@@ -866,7 +863,6 @@ function textoPuro(p: Passo, email: string, idioma: string = "pt"): string {
     "",
     "---",
     t.assinatura,
-    t.cargo,
     "",
     t.motivo,
     `${t.sair}: ${link}`,

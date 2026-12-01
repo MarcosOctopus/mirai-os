@@ -1,5 +1,5 @@
 /**
- * O CORREIO DO MIRAI OS — envio de e-mail pelo Resend.
+ * O CORREIO DO Mirai — envio de e-mail pelo Resend.
  *
  * Dono, 01/12/2026: *"coloca um resend tbm pra mandar emails e fazer a regra de
  * nutrição"*. Este é o cano. Quem decide O QUE mandar é `@/lib/nutricao`.
@@ -28,10 +28,10 @@ export function remetentePadrao(): string {
   // O endereço de envio tem de estar num domínio VERIFICADO no Resend — hoje é o
   // do Mapa Paper, porque `miraiassistant.com(.br)` ainda não foi verificado lá
   // (a API recusa com 403 "domain is not verified"). O nome, porém, é livre:
-  // quem recebe lê "MIRAI OS" sem que o produto dependa da verificação.
+  // quem recebe lê "Mirai" sem que o produto dependa da verificação.
   // Quando o domínio do Mirai for verificado, basta trocar EMAIL_FROM e tirar
   // EMAIL_NOME — nada muda no código.
-  const nome = (process.env.EMAIL_NOME || "").trim() || "MIRAI OS";
+  const nome = (process.env.EMAIL_NOME || "").trim() || "Mirai";
   const dentro = cru.match(/<([^>]+)>/);
   const endereco = (dentro ? dentro[1] : cru).trim();
   return `${nome} <${endereco}>`;
@@ -52,7 +52,7 @@ export function remetenteDoIdioma(idioma: string): string {
   const en = String(idioma || "").toLowerCase().startsWith("en");
   const endereco = en ? "ola@miraiassistant.com" : "ola@miraiassistant.com.br";
   if ((process.env.EMAIL_DOMINIO_PROPRIO || "").trim() === "1") {
-    return `MIRAI OS <${endereco}>`;
+    return `Mirai <${endereco}>`;
   }
   return remetentePadrao();
 }
