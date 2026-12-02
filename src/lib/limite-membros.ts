@@ -1,3 +1,4 @@
+import { OWNER_EMAILS } from "./orgs";
 import { planosDoProdutoMirai, usuariosDoControle, type LimiteOrganizacoes } from "./limite-organizacoes";
 
 /**
@@ -38,17 +39,20 @@ export async function limiteDeMembros(email: string): Promise<LimiteMembros> {
  * O teto que vale para UMA organização.
  *
  * A âncora é o DONO DA ORGANIZAÇÃO (`cliente_email`, quem a criou e paga), não
- * quem está clicando: um admin convidado não pode aumentar o teto da empresa
- * usando o plano dele.
+ * quem está clicando: um admin convidado não aumenta o teto da empresa usando o
+ * plano dele.
  *
- * O dono da plataforma não é medido — mesma exceção do motor de cota
- * (`TENANTS_SEM_TETO`), e pelo mesmo motivo: ele testa tudo.
+ * 🔴 A ISENÇÃO É DA ORGANIZAÇÃO, NÃO DE QUEM CLICA (corrigido 02/12/2026). A
+ * primeira versão liberava o teto sempre que o DONO DA PLATAFORMA fosse quem
+ * clicava — e isso deixava a empresa do CLIENTE sem teto nenhum quando ele mexia
+ * nela. O dono não é medido nas organizações DELE; na do cliente, vale o plano do
+ * cliente, que é quem paga. Sem plano declarado (ou dono da plataforma como
+ * pagador), `total: null` = sem teto conhecido.
  */
 export async function limiteDeMembrosDaOrg(org: {
   cliente_email: string | null;
-} | null, chamadorEhDono: boolean): Promise<LimiteMembros> {
-  if (chamadorEhDono) return { planId: null, plano: null, total: null };
-  const dono = org?.cliente_email || "";
-  if (!dono) return { planId: null, plano: null, total: null };
+} | null): Promise<LimiteMembros> {
+  const dono = (org?.cliente_email || "").trim().toLowerCase();
+  if (!dono || OWNER_EMAILS.includes(dono)) return { planId: null, plano: null, total: null };
   return limiteDeMembros(dono);
 }

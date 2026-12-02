@@ -179,7 +179,7 @@ export async function PATCH(req: NextRequest) {
   // clica: um admin convidado não aumenta o teto da empresa usando o plano dele.
   if (!atual) {
     const org = orgPorId(id);
-    const { plano: nomePlano, total } = await limiteDeMembrosDaOrg(org, s.conta.ehDono);
+    const { plano: nomePlano, total } = await limiteDeMembrosDaOrg(org);
     const jaDentro = membrosDaOrg(id).length;
     if (total !== null && jaDentro >= total) {
       const nome = nomePlano ?? "seu plano";

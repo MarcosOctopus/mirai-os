@@ -53,7 +53,7 @@ export async function GET(req: NextRequest) {
   };
 
   const assentos = await Promise.all(
-    minhas.map((o) => limiteDeMembrosDaOrg(o, s.conta.ehDono)),
+    minhas.map((o) => limiteDeMembrosDaOrg(o)),
   );
 
   return NextResponse.json({
