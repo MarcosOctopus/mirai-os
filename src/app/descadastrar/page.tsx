@@ -14,7 +14,7 @@ import { confereToken } from "@/lib/nutricao";
 import ConfirmarDescadastro from "./ConfirmarDescadastro";
 
 export const metadata = {
-  title: "Não quero mais receber — Mirai",
+  title: "Não quero mais receber · Mirai",
   robots: { index: false, follow: false },
 };
 

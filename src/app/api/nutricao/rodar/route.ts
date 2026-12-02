@@ -1,8 +1,10 @@
 /**
  * POST /api/nutricao/rodar — o pulso da régua de nutrição.
  *
- * Chamado pelo cron do host (ver scripts/nutricao-envia.sh), sem sessão de
- * navegador. A porta é o MESMO segredo do agendador (`x-agendador-segredo` vs
+ * Chamado pelo cron do host — o gatilho REAL é /opt/data/scripts/nutricao-rodar.sh
+ * (job dd442da21287, de hora em hora na janela). Este comentário citava um
+ * scripts/nutricao-envia.sh que nunca existiu em nenhuma das 72 tarefas: foi
+ * assim que a régua ficou dois dias sem gatilho nenhum. Sem sessão de navegador. A porta é o MESMO segredo do agendador (`x-agendador-segredo` vs
  * `AGENDADOR_SEGREDO`) — não inventei um terceiro segredo para a mesma função
  * de "o host pode chamar isto".
  *
@@ -13,6 +15,9 @@
  *   ?forcar=1        ignora a janela de horário (seg-sex 9h-18h). SÓ para teste.
  *   { "teste": "x@y" } envia o passo 0 na hora, para um endereço, sem inscrever
  *                      ninguém e sem mexer na régua. É como se confere o desenho.
+ *                      Aceita { "passo": 0..4 } para conferir QUALQUER passo:
+ *                      o dono, 02/12/2026, pediu todos os e-mails de teste no
+ *                      e-mail dele. Sem isso só dava para ver o primeiro.
  */
 import { NextRequest, NextResponse } from "next/server";
 
@@ -39,7 +44,11 @@ export async function POST(req: NextRequest) {
 
   const params = new URL(req.url).searchParams;
   const forcar = params.get("forcar") === "1";
-  const corpo = (await req.json().catch(() => ({}))) as { teste?: string; idioma?: string };
+  const corpo = (await req.json().catch(() => ({}))) as {
+    teste?: string;
+    idioma?: string;
+    passo?: number;
+  };
 
   // ── conferência do desenho: manda o passo 0 para um endereço só ──────────
   if (corpo.teste) {
@@ -47,7 +56,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, erro: "RESEND_API_KEY não configurada" }, { status: 503 });
     }
     const idioma = String(corpo.idioma || "pt").toLowerCase().startsWith("en") ? "en" : "pt";
-    const p = reguaDe(idioma)[0];
+    const regua = reguaDe(idioma);
+    const pedido = Number.isFinite(corpo.passo) ? Number(corpo.passo) : 0;
+    const p = regua.find((x) => x.id === pedido);
+    if (!p) {
+      return NextResponse.json(
+        { ok: false, erro: `passo ${pedido} não existe (0 a ${regua.length - 1})` },
+        { status: 400 },
+      );
+    }
     const de = remetenteDoIdioma(idioma);
     const r = await enviarEmail({
       para: corpo.teste,

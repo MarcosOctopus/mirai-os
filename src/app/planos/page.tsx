@@ -23,7 +23,7 @@ import Link from "next/link";
 import { PLANOS_DO_OS, reais } from "@/lib/planos-do-os";
 
 export const metadata = {
-  title: "Planos — Mirai",
+  title: "Planos · Mirai",
   description: "Escolha o plano do Mirai. Acesso a todas as ferramentas do sistema operacional de IA.",
 };
 

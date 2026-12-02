@@ -19,7 +19,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 
 export const metadata = {
-  title: "Pagamento confirmado · Payment confirmed — Mirai",
+  title: "Pagamento confirmado · Payment confirmed · Mirai",
   description: "Confirme o e-mail do pagamento para o seu plano ligar.",
 };
 
