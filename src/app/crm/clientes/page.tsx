@@ -368,7 +368,10 @@ export default function ClientesPage() {
 
   /** Tokens e espaço desta pessoa, já no formato das duas barras. */
   function barrasDe(p: Pessoa) {
-    const principal = p.organizacoes[0] || null;
+    // Sem vinculo ainda, mas com convite de pe: as barras leem o teto do plano
+    // do convite. Dizer "sem organizacao" para quem ja tem plano reservado era
+    // a mesma confusao do "Sem vinculo" com convite pendente.
+    const principal = p.organizacoes[0] || p.convites?.[0] || null;
     const leitura = principal ? consumo?.tokens?.[principal.tenant_id] : undefined;
 
     let barraTokens: { detalhe: string; fracao: number | null };
