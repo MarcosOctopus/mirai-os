@@ -110,6 +110,28 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-XSS-Protection", value: "1; mode=block" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // ── FECHAMENTO DO TANKER (02/12/2026) ──────────────────────────
+          // O Tanker mediu ausentes no app: HSTS, CSP e Permissions-Policy.
+          // HSTS sem `preload` DE PROPÓSITO: preload é porta de mão única no
+          // navegador do cliente, e não se entra nela sem precisar.
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+          // Microfone e câmera LIBERADOS PARA A PRÓPRIA ORIGEM: o app usa voz
+          // (ditado) e captura. `=()` mataria os dois. O que fecha é o de terceiro.
+          {
+            key: "Permissions-Policy",
+            value: "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), magnetometer=(), gyroscope=()",
+          },
+          // CSP em REPORT-ONLY: aplica bloqueando sem medir quebra tela, e a regra
+          // da casa é não ferrar funcionamento. Aqui ela não bloqueia nada, só
+          // denuncia no console o que ainda precisa de origem liberada.
+          {
+            key: "Content-Security-Policy-Report-Only",
+            value:
+              "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; " +
+              "img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; " +
+              "font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; " +
+              "connect-src 'self' https: wss:; worker-src 'self' blob:; form-action 'self'",
+          },
         ],
       },
       {
