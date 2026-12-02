@@ -246,23 +246,23 @@ export async function GET(req: NextRequest) {
     for (const o of todas) {
       const tid = String(o.tenant_id);
       limitesPorTenant.set(tid, numeros(o.limites));
-      const membros = emailsPorTenant.get(tid) || [];
-      if (membros.length > 0) continue;
-
-      // Convite de pe: a organizacao existe, o convite existe, e ninguem entrou
-      // ainda. Isso NAO e "sem conta" — e gente ja vinculada esperando entrar.
-      // Antes a organizacao ia para `semConta` e a linha da pessoa continuava
-      // dizendo "Sem vinculo": o dono concluia que o botao nao funcionou e
-      // clicava de novo. Medido: duas organizacoes para o mesmo e-mail.
+      // Convite de pe vale SEMPRE: a organizacao pode ja ter gente dentro (o
+      // dono) e mesmo assim ter convite aberto para outro — foi o caso medido,
+      // Felipe convidado para a organizacao que o Raphael ja usava. Lendo o
+      // convite so quando a organizacao estava VAZIA, o convite sumia da tela.
       const convidado = String(o.convite_email || "").toLowerCase();
       if (convidado) {
         const orgDoConvite = orgDoAdmin(o);
         const p = porEmail.get(convidado) || pessoaVazia(convidado);
         p.convites.push(orgDoConvite);
         porEmail.set(convidado, p);
-        continue;
       }
 
+      const membros = emailsPorTenant.get(tid) || [];
+      if (membros.length > 0) continue;
+
+      // Sem membro e sem convite: organizacao realmente vazia.
+      if (convidado) continue;
       semConta.push({ ...orgDoAdmin(o), membros });
     }
   }
