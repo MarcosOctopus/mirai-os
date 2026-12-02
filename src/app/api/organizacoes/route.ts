@@ -48,7 +48,20 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.json({
-    organizacoes: visiveis.map((o) => ({ id: o.id, nome: o.nome, slug: o.slug })),
+    // O CARTÃO PRECISA DE CONTEÚDO (dono, 02/12/2026: a tela era uma lista
+    // cinza e ele pediu que ficasse como a de planos). Vai o essencial para
+    // desenhar: quantos membros e qual é o MEU papel. NUNCA a lista de e-mails —
+    // quem é membro de uma organização não é assunto de quem só passa por ela.
+    organizacoes: visiveis.map((o) => {
+      const meu = o.membros.find((m) => m.email.toLowerCase() === email);
+      return {
+        id: o.id,
+        nome: o.nome,
+        slug: o.slug,
+        membros: o.membros.length,
+        papel: s.conta.ehDono ? "dono" : meu?.papel || "membro",
+      };
+    }),
     limite: { ...limite, usadas, dono: Boolean(s.conta.ehDono) },
   });
 }
