@@ -10,13 +10,14 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/auth";
-import { abrirCiclo, contaDe, cicloAtual, diasDoPlano, historico, type Ciclo } from "@/lib/ciclo";
+import { abrirCiclo, contaDe, cicloAtual, diasDoPlano, garantirTabelas, historico, type Ciclo } from "@/lib/ciclo";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const tenantId = (req.nextUrl.searchParams.get("tenant") || "").trim();
   try {
+    garantirTabelas();
     if (tenantId) {
       const atual = cicloAtual(tenantId);
       return NextResponse.json({

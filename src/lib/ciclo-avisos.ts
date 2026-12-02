@@ -16,7 +16,7 @@
  */
 import { enviarEmail, correioConfigurado } from "@/lib/email";
 import { db } from "@/lib/auth";
-import { contaDe, cicloAtual, registrarAviso, avisoJaEnviado, type ContaDoCiclo } from "@/lib/ciclo";
+import { contaDe, cicloAtual, garantirTabelas, registrarAviso, avisoJaEnviado, type ContaDoCiclo } from "@/lib/ciclo";
 
 const APP = (process.env.APP_URL || "https://app.miraiassistant.com").replace(/\/+$/, "");
 
@@ -185,6 +185,7 @@ export type ResultadoAvisos = {
 };
 
 export async function rodarAvisosDoCiclo(opcoes: { forcar?: boolean; teste?: string } = {}): Promise<ResultadoAvisos> {
+  garantirTabelas();
   const { dentroDaJanela } = await import("@/lib/nutricao");
   const agora = new Date();
   const janela = dentroDaJanela(agora);

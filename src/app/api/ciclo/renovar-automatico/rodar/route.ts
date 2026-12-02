@@ -15,7 +15,7 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/auth";
-import { abrirCiclo, cicloAtual, contaDe, diasDoPlano, type Ciclo } from "@/lib/ciclo";
+import { abrirCiclo, cicloAtual, contaDe, diasDoPlano, garantirTabelas, type Ciclo } from "@/lib/ciclo";
 import { chamarPlanoDeControle, planoDeControleConfigurado } from "@/lib/plano-controle";
 
 export const runtime = "nodejs";
@@ -38,6 +38,7 @@ export async function POST(req: NextRequest) {
   }
 
   const agora = new Date();
+  garantirTabelas();
   const tenants = db()
     .prepare(`SELECT DISTINCT tenant_id FROM ciclos_cliente`)
     .all() as { tenant_id: string }[];
