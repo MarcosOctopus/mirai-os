@@ -110,7 +110,7 @@ function TextoComArquivos({ texto }: { texto: string }) {
             href={`/api/arquivo/${id}?dl=1`}
             target="_blank"
             rel="noopener noreferrer"
-            className="my-1 flex w-fit items-center gap-2 rounded-lg border border-dash-line bg-dash-surface px-3 py-2 text-[13px] text-dash-text transition hover:border-dash-brand"
+            className="my-1 flex w-fit items-center gap-2 rounded-lg border border-dash-line bg-dash-card px-3 py-2 text-[13px] text-dash-fg transition hover:border-dash-brand"
           >
             <IconeDocumento className="h-4 w-4 shrink-0 text-dash-brand" />
             <span className="font-medium">Baixar arquivo</span>

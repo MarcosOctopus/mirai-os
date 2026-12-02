@@ -50,7 +50,7 @@ export function CopiarTexto({
       onClick={copiar}
       className={
         className ??
-        "shrink-0 rounded-full border border-dash-line px-2.5 py-1 text-[10.5px] font-medium text-dash-muted transition hover:border-dash-accent hover:text-dash-text"
+        "shrink-0 rounded-full border border-dash-line px-2.5 py-1 text-[10.5px] font-medium text-dash-muted transition hover:border-dash-brand hover:text-dash-fg"
       }
       {...(dataAttr ? { [dataAttr]: "1" } : {})}
     >

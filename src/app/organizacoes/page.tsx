@@ -22,12 +22,14 @@ import Shell from "@/components/dash/Shell";
  * Dono: *"melhore a página de organizações e deixe parecida com a de planos"*.
  *
  * O que estava errado de verdade, além do desenho: esta tela usava
- * `dash-panel`, `dash-line` e `dash-accent`, e **esses três tokens não existem
- * no tema** (só `card`, `hair`, `brand`, `line`...). Resultado: o cartão não
- * tinha fundo, a borda não aparecia e o botão de criar ficava SEM COR NENHUMA
- * — o principal da tela era um texto solto. Antes de "melhorar o visual",
- * conferir se a classe existe: classe inexistente no Tailwind não dá erro, dá
- * silêncio, e o silêncio passa por decisão de design.
+ * `dash-panel` e `dash-accent`, e **esses dois tokens não existem no tema**
+ * (existem `card`, `hair`, `brand`, `line`; confira a lista em
+ * `tailwind.config.ts`). Resultado: o cartão não tinha fundo e o botão de criar
+ * ficava SEM COR NENHUMA — o principal da tela era um texto solto. Antes de
+ * "melhorar o visual", conferir se a classe existe: classe inexistente no
+ * Tailwind não dá erro, dá silêncio, e o silêncio passa por decisão de design.
+ * (Mesma varredura achou `dash-accent` no CopiarTexto e `dash-surface`/
+ * `dash-text` no ChatEscrito — os dois já corrigidos.)
  *
  * Agora segue a gramática da tela de planos: cabeçalho centrado, grade de
  * cartões `rounded-[20px]`, cor da marca no cartão de criar em REPOUSO (não
