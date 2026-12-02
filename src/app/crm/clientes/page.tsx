@@ -56,6 +56,8 @@ type Pessoa = {
   vinculado: boolean;
   desde: string | null;
   organizacoes: OrganizacaoDoCliente[];
+  /** Organizacoes com convite de pe: ja vinculado, so nao entrou ainda. */
+  convites: OrganizacaoDoCliente[];
 };
 
 type LeituraDeTokens =
@@ -528,7 +530,9 @@ export default function ClientesPage() {
                         -
                       </span>
                       <div className="flex min-w-0 flex-col gap-0.5">
-                        <span className="text-[13px] text-[#F9F9F9]">{p.vinculado ? "Vinculado" : "Sem vínculo"}</span>
+                        <span className="text-[13px] text-[#F9F9F9]">
+                          {p.vinculado ? "Vinculado" : p.convites?.length ? "Convite pendente" : "Sem vínculo"}
+                        </span>
                         <span className="truncate text-[11px] text-[#A7A7A7]">{p.desde ? `desde ${p.desde}` : "sem data"}</span>
                       </div>
                     </div>
@@ -546,6 +550,10 @@ export default function ClientesPage() {
                             <option key={op.plan_id} value={op.plan_id}>{op.nome}</option>
                           ))}
                         </select>
+                      ) : p.convites?.length ? (
+                        <span className="text-[13px] text-[#A7A7A7]" title="Plano do convite, valendo a partir do primeiro acesso">
+                          {nomeDoPlano(p.convites[0].plano)}
+                        </span>
                       ) : (
                         <span className="text-[13px] text-[#646464]">Sem plano</span>
                       )}
@@ -557,7 +565,7 @@ export default function ClientesPage() {
                     </div>
 
                     <div className="flex flex-wrap gap-1.5">
-                      {p.organizacoes.length === 0 ? (
+                      {(p.organizacoes?.length ?? 0) === 0 && (p.convites?.length ?? 0) === 0 ? (
                         <button
                           type="button"
                           onClick={(e) => {
@@ -571,6 +579,13 @@ export default function ClientesPage() {
                         >
                           Vincular
                         </button>
+                      ) : (p.organizacoes?.length ?? 0) === 0 ? (
+                        <span
+                          title={`Convite enviado para ${p.convites[0].organizacao} — vale quando ela entrar`}
+                          className="max-w-[130px] truncate rounded-full border border-dashed border-[#646464] px-2.5 py-1 text-[11px] text-[#F9F9F9]"
+                        >
+                          Convite · {nomeDoPlano(p.convites[0].plano)}
+                        </span>
                       ) : (
                         p.organizacoes.slice(0, 1).map((o) => (
                           <span key={o.tenant_id} className="max-w-[130px] truncate rounded-full border border-[#333] px-2.5 py-1 text-[11px] text-[#A7A7A7]">

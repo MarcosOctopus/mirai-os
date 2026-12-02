@@ -67,7 +67,29 @@ type Pessoa = {
   vinculado: boolean;
   desde: string | null;
   organizacoes: OrgDoControle[];
+  /**
+   * Organizacoes que ja existem com o convite de pe, mas sem ninguem dentro.
+   * Convite pendente NAO e vinculo, mas tambem nao e ausencia: mostrar "Sem
+   * vinculo" para quem ja foi convidado fazia o dono achar que o botao nao
+   * funcionava e clicar de novo (medido: duas organizacoes para o mesmo e-mail).
+   */
+  convites: OrgDoControle[];
 };
+
+/** Pessoa que so existe no plano de controle (ou nem isso): o minimo para a linha. */
+function pessoaVazia(email: string, nome?: string): Pessoa {
+  return {
+    email,
+    nome: nome || email,
+    entra_por: "sem conta no Mirai",
+    conta_id: null,
+    tenant_local: null,
+    vinculado: false,
+    desde: null,
+    organizacoes: [],
+    convites: [],
+  };
+}
 
 function numeros(bruto?: Record<string, unknown>): Record<string, number> {
   const out: Record<string, number> = {};
@@ -145,6 +167,7 @@ export async function GET(req: NextRequest) {
       vinculado: c.vinculado,
       desde: c.desde,
       organizacoes: [],
+      convites: [],
     }));
     return NextResponse.json({
       ok: true,
@@ -172,6 +195,7 @@ export async function GET(req: NextRequest) {
         vinculado: c.vinculado,
         desde: c.desde,
         organizacoes: [],
+        convites: [],
       });
     }
   }
@@ -203,18 +227,7 @@ export async function GET(req: NextRequest) {
       // convite dela foi aceito num produto so). Ela ENTRA na lista assim mesmo:
       // e gente de verdade no plano de controle, e some-la seria esconder de quem
       // o dono cobra.
-      const p =
-        porEmail.get(email) ||
-        ({
-          email,
-          nome: u.nome || email,
-          entra_por: "sem conta no Mirai",
-          conta_id: null,
-          tenant_local: null,
-          vinculado: false,
-          desde: null,
-          organizacoes: [],
-        } as Pessoa);
+      const p = porEmail.get(email) || pessoaVazia(email, u.nome);
       p.organizacoes.push(org);
       porEmail.set(email, p);
     }
@@ -235,6 +248,21 @@ export async function GET(req: NextRequest) {
       limitesPorTenant.set(tid, numeros(o.limites));
       const membros = emailsPorTenant.get(tid) || [];
       if (membros.length > 0) continue;
+
+      // Convite de pe: a organizacao existe, o convite existe, e ninguem entrou
+      // ainda. Isso NAO e "sem conta" — e gente ja vinculada esperando entrar.
+      // Antes a organizacao ia para `semConta` e a linha da pessoa continuava
+      // dizendo "Sem vinculo": o dono concluia que o botao nao funcionou e
+      // clicava de novo. Medido: duas organizacoes para o mesmo e-mail.
+      const convidado = String(o.convite_email || "").toLowerCase();
+      if (convidado) {
+        const orgDoConvite = orgDoAdmin(o);
+        const p = porEmail.get(convidado) || pessoaVazia(convidado);
+        p.convites.push(orgDoConvite);
+        porEmail.set(convidado, p);
+        continue;
+      }
+
       semConta.push({ ...orgDoAdmin(o), membros });
     }
   }
@@ -270,7 +298,10 @@ export async function GET(req: NextRequest) {
 
   if (params.get("consumo") === "1") {
     const tenants = new Set<string>();
-    for (const p of pessoas) for (const o of p.organizacoes) if (o.tenant_id) tenants.add(o.tenant_id);
+    for (const p of pessoas) {
+      for (const o of p.organizacoes) if (o.tenant_id) tenants.add(o.tenant_id);
+      for (const o of p.convites || []) if (o.tenant_id) tenants.add(o.tenant_id);
+    }
     for (const o of semConta) if (o.tenant_id) tenants.add(o.tenant_id);
 
     const tokens: Record<string, LeituraDeTokens> = {};
