@@ -267,6 +267,23 @@ export async function rodarAvisosDoCiclo(opcoes: { forcar?: boolean; teste?: str
     });
 
     if (!opcoes.teste) registrarAviso({ cicloId: ciclo.id, tenantId, marco, email, ok: r.ok, erro: r.ok ? undefined : r.erro });
+
+    // O id do provedor é o que permite responder "chegou?" depois. Sem ele, um envio
+    // de prova não deixa rastro e a única resposta possível é "acho que saiu".
+    console.log(
+      JSON.stringify({
+        evento: "ciclo.enviado",
+        hora: new Date().toISOString(),
+        tenant: tenantId,
+        email,
+        marco,
+        prova: Boolean(opcoes.teste),
+        ok: r.ok,
+        resend_id: r.ok ? r.id : null,
+        erro: r.ok ? null : r.erro,
+      }),
+    );
+
     if (r.ok) base.enviados.push({ tenant: tenantId, email, marco });
     else base.pulados.push({ tenant: tenantId, motivo: `envio falhou: ${r.erro}` });
   }
