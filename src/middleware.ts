@@ -156,6 +156,14 @@ const OWNER_EMAILS = [
 
 const OWNER_ONLY_API = [
   '/api/system',
+  // TELEMETRIA DE TOKENS (02/12/2026, auditoria de escopo): medido que qualquer conta
+  // logada lia `/api/integracoes/tokens` e recebia o consumo GLOBAL da plataforma —
+  // provedores (`verboo`, `openrouter`, `aiapiflow`), modelos por nome, volume de
+  // chamadas e custo. É exatamente o material que o filtro de saída do PRÓPRIO chat
+  // bloqueia ('verboo', 'deepseek', 'openrouter'): a defesa existia num lugar e era
+  // contradita no outro. Painel de cliente que mostra o consumo global como se fosse
+  // da conta também MENTE — as telas já degradam para "sem medição ainda" sem resposta.
+  '/api/integracoes/tokens',
   '/api/pipeline',
   '/api/config',
   '/api/admin',
