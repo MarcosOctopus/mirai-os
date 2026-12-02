@@ -100,6 +100,7 @@ function franquiasDoPlano(p: Plano): [string, string][] {
   const L = limitesDoPlano(p);
   const itens: [string, string | undefined][] = [
     ["organizações", L.organizacoes ? String(L.organizacoes) : undefined],
+    ["membros", L.membros ? String(L.membros) : undefined],
     ["tokens/mês", L.tokens_mes ? `${L.tokens_mes}M` : undefined],
     ["Arca", L.storage_gb ? `${L.storage_gb} GB` : undefined],
     ["reuniões", L.reuniao_horas ? `${L.reuniao_horas} h` : undefined],

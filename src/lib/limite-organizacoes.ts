@@ -33,10 +33,13 @@ export type LimiteOrganizacoes = {
 };
 
 const TTL_MS = 60_000;
+// Exportados (02/12/2026) para o limite de MEMBROS ler da MESMA fonte e do mesmo
+// cache. Duas buscas do plano de controle seriam duas verdades sobre o mesmo
+// plano — e uma delas vai ficar velha primeiro.
 let cachePlanos: { em: number; dados: PlanoMirai[] } | null = null;
 let cacheUsuarios: { em: number; dados: { email: string; plan_id: string | null }[] } | null = null;
 
-async function planosDoProdutoMirai(): Promise<PlanoMirai[]> {
+export async function planosDoProdutoMirai(): Promise<PlanoMirai[]> {
   if (cachePlanos && Date.now() - cachePlanos.em < TTL_MS) return cachePlanos.dados;
   const r = await chamarPlanoDeControle("/v1/admin/plans");
   if (r.status !== 200) return cachePlanos?.dados ?? [];
@@ -53,7 +56,7 @@ async function planosDoProdutoMirai(): Promise<PlanoMirai[]> {
   return dados;
 }
 
-async function usuariosDoControle(): Promise<{ email: string; plan_id: string | null }[]> {
+export async function usuariosDoControle(): Promise<{ email: string; plan_id: string | null }[]> {
   if (cacheUsuarios && Date.now() - cacheUsuarios.em < TTL_MS) return cacheUsuarios.dados;
   const r = await chamarPlanoDeControle("/v1/admin/usuarios");
   if (r.status !== 200) return cacheUsuarios?.dados ?? [];

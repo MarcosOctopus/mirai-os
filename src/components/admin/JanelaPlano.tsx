@@ -52,6 +52,7 @@ export interface PlanoParaEditar {
  */
 const FRANQUIAS: { chave: string; rotulo: string }[] = [
   { chave: "organizacoes", rotulo: "Organizações" },
+  { chave: "membros", rotulo: "Membros por organização" },
   { chave: "tokens_mes", rotulo: "Tokens de IA / mês (milhões)" },
   { chave: "storage_gb", rotulo: "Espaço na Arca (GB)" },
   { chave: "reuniao_horas", rotulo: "Reuniões (horas / mês)" },

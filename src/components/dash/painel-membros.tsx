@@ -16,6 +16,7 @@
  * ser da tela e passa a ser da caixa do pai — o mesmo defeito que encolheu o
  * painel do MCP.
  */
+import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useState } from "react";
 
@@ -47,6 +48,8 @@ type Org = {
   nome: string;
   slug: string;
   papel: string;
+  /** Quantos cabem no plano e quantos já estão. `total: null` = sem teto. */
+  assentos?: { usados: number; total: number | null; plano: string | null };
   membros: Membro[];
   cargos: { cargo: string; pessoas: number }[];
 };
@@ -159,6 +162,11 @@ export default function PainelMembros({
     }
   };
 
+  const noTeto =
+    dados?.assentos?.total !== null &&
+    dados?.assentos?.total !== undefined &&
+    dados.assentos.usados >= dados.assentos.total;
+
   if (typeof document === "undefined") return null;
 
   return createPortal(
@@ -185,6 +193,26 @@ export default function PainelMembros({
                 O cargo é a função de cada um no time. Ele serve para você compartilhar de uma vez com
                 quem tem o mesmo cargo, em vez de digitar e-mail por e-mail.
               </p>
+              {dados?.assentos && (
+                <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-dash-hair/10 bg-dash-card px-3 py-1.5 text-[11.5px] text-dash-muted">
+                  <span className="h-1.5 w-1.5 rounded-full bg-dash-brand" />
+                  {dados.assentos.total === null ? (
+                    <>Sem teto de pessoas no seu plano</>
+                  ) : (
+                    <>
+                      <span className={noTeto ? "text-dash-bad" : "text-dash-fg"}>
+                        {dados.assentos.usados} de {dados.assentos.total}
+                      </span>{" "}
+                      {dados.assentos.total === 1 ? "assento" : "assentos"} usados
+                      {dados.assentos.plano ? (
+                        <>
+                          <span className="text-dash-dim">·</span> plano {dados.assentos.plano}
+                        </>
+                      ) : null}
+                    </>
+                  )}
+                </p>
+              )}
             </div>
             <button
               type="button"
@@ -302,6 +330,17 @@ export default function PainelMembros({
 
               <div className="mt-6 rounded-[16px] border border-dash-hair/12 bg-dash-card p-4">
                 <p className="text-[13px] font-medium">Adicionar alguém</p>
+                {noTeto ? (
+                  <p className="mt-2 text-[12.5px] leading-relaxed text-dash-muted">
+                    Seu plano já está com os {dados?.assentos?.total} assentos ocupados. Para trazer
+                    mais gente para esta organização,{" "}
+                    <Link href="/planos" className="text-dash-brand hover:underline">
+                      veja os planos
+                    </Link>
+                    . Quem já está aqui continua com o acesso.
+                  </p>
+                ) : (
+                <>
                 <p className="mt-1 text-[12px] leading-relaxed text-dash-muted">
                   Já entra com o cargo, para o compartilhamento por cargo funcionar desde o começo.
                 </p>
@@ -332,6 +371,8 @@ export default function PainelMembros({
                     Adicionar
                   </button>
                 </div>
+                </>
+                )}
               </div>
             </>
           )}

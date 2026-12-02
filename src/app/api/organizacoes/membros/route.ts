@@ -21,6 +21,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { getUserByEmail } from "@/lib/auth";
 import { cargosDaOrg, exigirConta, listarOrganizacoes } from "@/lib/orgs";
+import { limiteDeMembrosDaOrg } from "@/lib/limite-membros";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -51,10 +52,21 @@ export async function GET(req: NextRequest) {
     };
   };
 
+  const assentos = await Promise.all(
+    minhas.map((o) => limiteDeMembrosDaOrg(o, s.conta.ehDono)),
+  );
+
   return NextResponse.json({
-    orgs: minhas.map((o) => {
+    orgs: minhas.map((o, i) => {
       const membros = o.membros.map(comRosto);
       return {
+        // Quantos cabem e quantos já estão: a tela avisa ANTES de a pessoa tentar
+        // adicionar e bater no 402. `total: null` = sem teto conhecido.
+        assentos: {
+          usados: membros.length,
+          total: assentos[i].total,
+          plano: assentos[i].plano,
+        },
         id: o.id,
         nome: o.nome,
         slug: o.slug,

@@ -62,6 +62,7 @@ type Usuario = {
 
 const LIMITES: { chave: string; rotulo: string; sufixo?: string }[] = [
   { chave: "organizacoes", rotulo: "Organizações" },
+  { chave: "membros", rotulo: "Membros por organização" },
   { chave: "tokens_mes", rotulo: "Tokens por mês", sufixo: "M" },
   { chave: "storage_gb", rotulo: "Arca", sufixo: "GB" },
   { chave: "voz_minutos", rotulo: "Voz", sufixo: "min" },

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { limiteDeOrganizacoes } from "@/lib/limite-organizacoes";
+import { limiteDeMembrosDaOrg } from "@/lib/limite-membros";
 import {
   criarOrganizacao,
   exigirConta,
@@ -169,6 +170,33 @@ export async function PATCH(req: NextRequest) {
   // ou seja: mudar o cargo de um admin o derrubava para membro EM SILÊNCIO.
   // Agora, sem `papel` no corpo, o papel que já existe é preservado.
   const atual = membrosDaOrg(id).find((m) => m.email.toLowerCase() === alvo);
+
+  // TETO DE MEMBROS POR PLANO (dono, 02/12/2026). Só pega quem é NOVO: quem já
+  // está na organização pode ter o cargo/papel ajustado mesmo com o espaço cheio
+  // — senão o próprio ajuste que ele pediu ficaria travado pelo limite.
+  //
+  // A âncora é o plano de quem CRIOU a organização (quem paga), não o de quem
+  // clica: um admin convidado não aumenta o teto da empresa usando o plano dele.
+  if (!atual) {
+    const org = orgPorId(id);
+    const { plano: nomePlano, total } = await limiteDeMembrosDaOrg(org, s.conta.ehDono);
+    const jaDentro = membrosDaOrg(id).length;
+    if (total !== null && jaDentro >= total) {
+      const nome = nomePlano ?? "seu plano";
+      return NextResponse.json(
+        {
+          error:
+            total === 0
+              ? `O plano ${nome} não inclui membros nesta organização.`
+              : `O plano ${nome} permite ${total} ${total === 1 ? "pessoa" : "pessoas"} nesta organização e já são ${jaDentro}. Para trazer mais gente, suba de plano.`,
+          plano: nomePlano,
+          limite: total,
+          usadas: jaDentro,
+        },
+        { status: 402 },
+      );
+    }
+  }
   const papel =
     membro.papel === "admin" ? "admin" : membro.papel === "membro" ? "membro" : atual?.papel || "membro";
   const cargo =
