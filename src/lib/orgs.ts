@@ -136,16 +136,87 @@ export function orgsDoEmail(email: string): (Organizacao & { papel: string })[] 
   return r;
 }
 
-export function membrosDaOrg(orgId: string): { email: string; papel: string }[] {
+/**
+ * CARGO DO MEMBRO (dono, 02/12/2026): *"queria colocar na parte de membros a
+ * categoria/cargo dele, para saber na hora de compartilhar se compartilho aquela
+ * categoria inteira ou se só pra ele"*.
+ *
+ * Cargo é DIFERENTE de papel: `papel` é permissão (admin/membro, quem manda em
+ * quê); `cargo` é a função da pessoa (Designer, Comercial, Sócio). Vive no
+ * vínculo (organização + e-mail), então a mesma pessoa pode ser Designer numa
+ * empresa e Sócia em outra.
+ *
+ * Migração ADITIVA e idempotente: nunca recria a tabela, nunca apaga vínculo.
+ * Chamada preguiçosa (uma vez por processo) para banco que já existe entrar sem
+ * passo manual.
+ */
+let cargoGarantido = false;
+function garantirColunaCargo(): void {
+  if (cargoGarantido) return;
+  const c = db();
+  try {
+    const cols = c.prepare("PRAGMA table_info(memberships)").all() as { name: string }[];
+    if (!cols.some((x) => x.name === "cargo")) {
+      c.exec("ALTER TABLE memberships ADD COLUMN cargo TEXT");
+    }
+    cargoGarantido = true;
+  } finally {
+    c.close();
+  }
+}
+
+export type Membro = { email: string; papel: string; cargo: string | null };
+
+export function membrosDaOrg(orgId: string): Membro[] {
+  garantirColunaCargo();
   const c = db();
   const r = c
-    .prepare("SELECT email, papel FROM memberships WHERE org_id = ? ORDER BY email")
-    .all(orgId) as { email: string; papel: string }[];
+    .prepare("SELECT email, papel, cargo FROM memberships WHERE org_id = ? ORDER BY email")
+    .all(orgId) as Membro[];
   c.close();
   return r;
 }
 
-export function listarOrganizacoes(): (Organizacao & { membros: { email: string; papel: string }[] })[] {
+/** A CARGO de um vínculo. Vazio limpa o cargo (NULL), nunca apaga o vínculo. */
+export function definirCargo(orgId: string, email: string, cargo: string | null): void {
+  garantirColunaCargo();
+  const c = db();
+  const limpo = (cargo || "").trim().slice(0, 40) || null;
+  c.prepare("UPDATE memberships SET cargo = ? WHERE org_id = ? AND email = ?").run(
+    limpo,
+    orgId,
+    normaliza(email),
+  );
+  c.close();
+}
+
+/**
+ * QUEM ESTÁ NUMA CARGO — é isto que transforma "compartilhar com o time de
+ * design" em concessões de verdade. A expansão acontece AQUI, no app: o motor de
+ * concessão da Arca continua conhecendo só e-mail, um por um (decisão do dono,
+ * 02/12/2026: o acesso fica congelado nas pessoas de hoje, e o painel mostra
+ * nome por nome antes de confirmar).
+ */
+export function membrosPorCargo(orgId: string, cargo: string): Membro[] {
+  return membrosDaOrg(orgId).filter(
+    (m) => (m.cargo || "").trim().toLowerCase() === cargo.trim().toLowerCase(),
+  );
+}
+
+/** As cargos em uso numa organização, com quantas pessoas cada uma tem. */
+export function cargosDaOrg(orgId: string): { cargo: string; pessoas: number }[] {
+  const mapa = new Map<string, number>();
+  for (const m of membrosDaOrg(orgId)) {
+    const c = (m.cargo || "").trim();
+    if (!c) continue;
+    mapa.set(c, (mapa.get(c) || 0) + 1);
+  }
+  return [...mapa.entries()]
+    .map(([cargo, pessoas]) => ({ cargo, pessoas }))
+    .sort((a, b) => b.pessoas - a.pessoas || a.cargo.localeCompare(b.cargo));
+}
+
+export function listarOrganizacoes(): (Organizacao & { membros: Membro[] })[] {
   const c = db();
   const orgs = c.prepare("SELECT * FROM organizations ORDER BY nome").all() as Organizacao[];
   c.close();
@@ -234,12 +305,29 @@ export function atualizarOrganizacao(
  * impossível. A chave passou a ser (email, org_id): a mesma pessoa pode estar em
  * várias organizações, com UM papel em cada.
  */
-export function vincularEmail(email: string, orgId: string, papel = "membro"): void {
+export function vincularEmail(
+  email: string,
+  orgId: string,
+  papel = "membro",
+  cargo?: string | null,
+): void {
+  garantirColunaCargo();
   const c = db();
+  // `COALESCE(excluded.cargo, memberships.cargo)`: re-adicionar alguém que já
+  // está na organização NÃO pode apagar o cargo que já estava lá. Sem isso, o
+  // caminho antigo (que não manda cargo) zeraria a função da pessoa em silêncio.
   c.prepare(
-    `INSERT INTO memberships (email, org_id, papel, criada_em) VALUES (?, ?, ?, ?)
-     ON CONFLICT(email, org_id) DO UPDATE SET papel = excluded.papel`,
-  ).run(normaliza(email), orgId, papel, new Date().toISOString());
+    `INSERT INTO memberships (email, org_id, papel, cargo, criada_em) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(email, org_id) DO UPDATE SET
+       papel = excluded.papel,
+       cargo = COALESCE(excluded.cargo, memberships.cargo)`,
+  ).run(
+    normaliza(email),
+    orgId,
+    papel,
+    (cargo || "").trim().slice(0, 40) || null,
+    new Date().toISOString(),
+  );
   c.close();
 }
 

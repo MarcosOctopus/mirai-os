@@ -28,6 +28,14 @@ export type Concessao = {
   criada_em?: string;
 };
 
+/** O que a rota de membros devolve, da parte que interessa aqui. */
+type CargoDaOrg = {
+  cargo: string;
+  pessoas: number;
+  membros: { email: string; nome: string | null; foto: string | null }[];
+};
+type OrgComCargos = { id: string; nome: string; cargos: CargoDaOrg[] };
+
 /** Pedido de novo link: alguém abriu um convite morto e pediu outro. */
 export type Pedido = {
   quando?: string;
@@ -242,6 +250,18 @@ export function PainelCompartilhar() {
   const [confirmacao, setConfirmacao] = useState<string | null>(null);
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
 
+  // COMO ESCOLHER QUEM RECEBE (dono, 02/12/2026): por e-mail (uma pessoa) ou por
+  // CARGO (o time todo de uma vez).
+  //
+  // A expansão do cargo acontece AQUI, no app, virando um e-mail por pessoa: o
+  // motor de concessão da Arca continua conhecendo só e-mail, um por um. Decisão
+  // do dono em 02/12/2026: o acesso fica congelado nas pessoas de HOJE, e o
+  // painel mostra nome por nome antes de confirmar. Mexer no motor da Arca para
+  // ele entender cargo seria trocar risco grande por pouco ganho.
+  const [modo, setModo] = useState<"pessoa" | "cargo">("pessoa");
+  const [orgs, setOrgs] = useState<OrgComCargos[]>([]);
+  const [cargoEscolhido, setCargoEscolhido] = useState("");
+
   // PEDIDOS DE NOVO LINK: quem abriu um link morto e bateu em "pedir novamente".
   // Só o dono enxerga (a Arca devolve vazio para os outros).
   useEffect(() => {
@@ -260,7 +280,19 @@ export function PainelCompartilhar() {
     setNiveis({ ver: true, editar: false, excluir: false });
     setRecado(null);
     setLink(null);
+    setModo("pessoa");
+    setCargoEscolhido("");
   }, [pasta]);
+
+  // Os cargos vêm das organizações que ESTA conta administra. Sem organização
+  // (só espaço pessoal), a lista volta vazia e o modo por cargo diz isso.
+  useEffect(() => {
+    if (modo !== "cargo" || orgs.length) return;
+    fetch("/api/organizacoes/membros", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setOrgs(Array.isArray(d?.orgs) ? (d.orgs as OrgComCargos[]) : []))
+      .catch(() => {});
+  }, [modo, orgs.length]);
 
   if (!pasta) return null;
 
@@ -296,35 +328,70 @@ export function PainelCompartilhar() {
     }
   };
 
+  /** O grupo de cargo escolhido (organização + cargo), com as pessoas dele. */
+  const grupo = (() => {
+    const [orgId, cargo] = cargoEscolhido.split("|");
+    const org = orgs.find((o) => o.id === orgId);
+    return org?.cargos.find((c) => c.cargo === cargo) || null;
+  })();
+
+  /** QUEM VAI RECEBER, resolvido. É isto que a tela mostra antes de confirmar. */
+  const destinatarios: string[] =
+    modo === "pessoa"
+      ? email.trim().toLowerCase().includes("@")
+        ? [email.trim().toLowerCase()]
+        : []
+      : (grupo?.membros || []).map((m) => m.email.toLowerCase());
+
   const compartilhar = async () => {
-    const alvo = email.trim().toLowerCase();
-    if (!alvo.includes("@")) {
-      setRecado("informe um e-mail");
+    if (!destinatarios.length) {
+      setRecado(modo === "pessoa" ? "informe um e-mail" : "escolha um cargo com gente dentro");
       return;
     }
-    const d = await chamar({ acao: "compartilhar", pasta, email: alvo, ...niveis });
-    if (d) {
-      setLink(d.link || null);
-      const niveisTexto = [
-        niveis.ver && "ver",
-        niveis.editar && "editar",
-        niveis.excluir && "excluir",
-      ]
-        .filter(Boolean)
-        .join(" + ");
-      // Aviso NA HORA e COM QUEM — e dizendo se o e-mail saiu. Sem isto o dono
-      // concedia, mandava o link na mão e não sabia que o aviso tinha falhado.
-      const envio = d.email || {};
-      const parteEmail =
-        envio.ok === true
-          ? "aviso enviado por e-mail"
-          : envio.pulado === true
-            ? "e-mail não configurado"
-            : "o aviso por e-mail não saiu";
-      setConfirmacao(`compartilhado com ${alvo} · ${niveisTexto} · ${parteEmail}`);
-      setRecado(d.obs || "acesso concedido");
+    const niveisTexto = [niveis.ver && "ver", niveis.editar && "editar", niveis.excluir && "excluir"]
+      .filter(Boolean)
+      .join(" + ");
+
+    const feitos: string[] = [];
+    const falharam: string[] = [];
+    let linkDeAlguem: string | null = null;
+    let emailSaiu = false;
+
+    // Um a um, de propósito: cada concessão tem a sua própria resposta (o link
+    // pode sair para uns e não para outros) e o aviso por e-mail não pode
+    // derrubar as concessões já feitas.
+    for (const alvo of destinatarios) {
+      const d = await chamar({ acao: "compartilhar", pasta, email: alvo, ...niveis });
+      if (d) {
+        feitos.push(alvo);
+        if (d.link) linkDeAlguem = d.link;
+        if (d.email?.ok === true) emailSaiu = true;
+      } else {
+        falharam.push(alvo);
+      }
+    }
+
+    setLink(linkDeAlguem);
+    if (feitos.length) {
+      const quem =
+        feitos.length === 1 ? feitos[0] : `${feitos.length} pessoas (${grupo?.cargo || "por cargo"})`;
+      setConfirmacao(
+        `compartilhado com ${quem} · ${niveisTexto} · ${emailSaiu ? "aviso enviado por e-mail" : "o aviso por e-mail não saiu"}`,
+      );
       setEmail("");
     }
+    // Falhou UM só de UM: a mensagem do servidor (já no `recado`, posta pelo
+    // `chamar`) é mais específica do que qualquer resumo meu. Só resumo quando é
+    // lote, porque aí a pessoa precisa saber QUEM ficou de fora.
+    setRecado(
+      falharam.length === 0
+        ? feitos.length > 1
+          ? `${feitos.length} acessos concedidos`
+          : null
+        : destinatarios.length === 1
+          ? null
+          : `não deu para ${falharam.length} de ${destinatarios.length}: ${falharam.join(", ")}`,
+    );
   };
 
   const reenviar = async (q: Pedido) => {
@@ -387,21 +454,68 @@ export function PainelCompartilhar() {
         </p>
       )}
 
+      {/* COM QUEM: uma pessoa, ou o time inteiro de um cargo (dono, 02/12/2026). */}
+      <div className="mb-2 flex items-center gap-1">
+        <Chip ativo={modo === "pessoa"} onClick={() => setModo("pessoa")}>
+          <span data-arca-modo="pessoa">uma pessoa</span>
+        </Chip>
+        <Chip ativo={modo === "cargo"} onClick={() => setModo("cargo")}>
+          <span data-arca-modo="cargo">por cargo</span>
+        </Chip>
+      </div>
+
       <div className="flex items-center gap-1.5">
-        <input
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") void compartilhar();
-          }}
-          placeholder="e-mail de quem vai receber"
-          inputMode="email"
-          className="min-w-0 flex-1 rounded-[10px] border border-dash-hair/10 bg-dash-bg px-4 py-2.5 text-[13px] text-dash-fg outline-none placeholder:text-dash-dim focus:border-dash-brand/60"
-        />
+        {modo === "pessoa" ? (
+          <input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") void compartilhar();
+            }}
+            placeholder="e-mail de quem vai receber"
+            inputMode="email"
+            className="min-w-0 flex-1 rounded-[10px] border border-dash-hair/10 bg-dash-bg px-4 py-2.5 text-[13px] text-dash-fg outline-none placeholder:text-dash-dim focus:border-dash-brand/60"
+          />
+        ) : (
+          <select
+            value={cargoEscolhido}
+            onChange={(e) => setCargoEscolhido(e.target.value)}
+            data-arca-cargo={cargoEscolhido || "nenhum"}
+            className="min-w-0 flex-1 rounded-[10px] border border-dash-hair/10 bg-dash-bg px-3 py-2.5 text-[13px] text-dash-fg outline-none focus:border-dash-brand/60"
+          >
+            <option value="">escolha o cargo</option>
+            {orgs.map((o) =>
+              o.cargos.length ? (
+                <optgroup key={o.id} label={o.nome}>
+                  {o.cargos.map((c) => (
+                    <option key={`${o.id}|${c.cargo}`} value={`${o.id}|${c.cargo}`}>
+                      {c.cargo} · {c.pessoas === 1 ? "1 pessoa" : `${c.pessoas} pessoas`}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null,
+            )}
+          </select>
+        )}
         <Botao onClick={() => void compartilhar()} desabilitado={ocupado} className="shrink-0">
           {ocupado ? "…" : "dar acesso"}
         </Botao>
       </div>
+
+      {/* A CONFERÊNCIA: nome por nome, ANTES do clique. Compartilhar no escuro é
+          o que a categoria deveria evitar, não repetir. */}
+      {modo === "cargo" && (
+        <p
+          data-arca-vai-para={destinatarios.length}
+          className="mt-1.5 text-[11px] leading-snug text-dash-muted"
+        >
+          {grupo
+            ? `vai para ${grupo.membros.map((m) => m.nome || m.email).join(", ")}`
+            : orgs.some((o) => o.cargos.length)
+              ? "escolha um cargo acima — os nomes aparecem aqui antes de confirmar"
+              : "nenhum cargo cadastrado ainda: os cargos se definem na tela de organizações"}
+        </p>
+      )}
 
       <div className="mt-2 flex items-center gap-1">
         {NIVEIS.map((n) => (

@@ -148,7 +148,9 @@ export async function PATCH(req: NextRequest) {
     );
   }
 
-  const membro = corpo?.membro as { email?: string; papel?: string } | undefined;
+  const membro = corpo?.membro as
+    | { email?: string; papel?: string; cargo?: string | null }
+    | undefined;
   if (!membro?.email) {
     return NextResponse.json({ error: "informe o e-mail de quem vai entrar" }, { status: 400 });
   }
@@ -160,7 +162,27 @@ export async function PATCH(req: NextRequest) {
   // várias empresas — e é isso que o plano por número de organizações exige.
   // O que NÃO se admite é o mesmo e-mail duas vezes na MESMA organização (é a
   // chave primária; `vincularEmail` só atualiza o papel).
-  const papel = membro.papel === "admin" ? "admin" : "membro";
-  vincularEmail(alvo, id, papel);
-  return NextResponse.json({ ok: true, membro: { email: alvo, papel } }, { status: 201 });
+  //
+  // 🔴 CARGO NÃO REBAIXA PAPEL (dono, 02/12/2026): o formulário que só quer
+  // mudar o cargo manda `{email, cargo}` e nada de `papel`. A versão anterior
+  // disto aqui fazia `papel = membro.papel === "admin" ? "admin" : "membro"`,
+  // ou seja: mudar o cargo de um admin o derrubava para membro EM SILÊNCIO.
+  // Agora, sem `papel` no corpo, o papel que já existe é preservado.
+  const atual = membrosDaOrg(id).find((m) => m.email.toLowerCase() === alvo);
+  const papel =
+    membro.papel === "admin" ? "admin" : membro.papel === "membro" ? "membro" : atual?.papel || "membro";
+  const cargo =
+    membro.cargo === undefined ? undefined : String(membro.cargo || "").trim().slice(0, 40) || null;
+  vincularEmail(alvo, id, papel, cargo);
+  return NextResponse.json(
+    {
+      ok: true,
+      membro: {
+        email: alvo,
+        papel,
+        cargo: cargo === undefined ? atual?.cargo ?? null : cargo,
+      },
+    },
+    { status: 201 },
+  );
 }

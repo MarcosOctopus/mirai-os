@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Shell from "@/components/dash/Shell";
+import PainelMembros from "@/components/dash/painel-membros";
 
 /* ------------------------------------------------------------------ */
 /*  Organizações — a porta de TODO MUNDO (dono, 20/11/2026)            */
@@ -54,8 +55,10 @@ export default function OrganizacoesPage() {
   const [aviso, setAviso] = useState("");
   const [nome, setNome] = useState("");
   const [criando, setCriando] = useState(false);
-  const [membroEmail, setMembroEmail] = useState("");
-  const [orgDoConvite, setOrgDoConvite] = useState<string>("");
+  // Quem está com o painel de membros aberto. O painel é a ÚNICA porta de
+  // adicionar gente agora: ele já cuida do cargo, e duas portas para a mesma
+  // ação é como as duas divergem (uma com cargo, outra sem).
+  const [membrosDe, setMembrosDe] = useState<Org | null>(null);
   const [limite, setLimite] = useState<Limite | null>(null);
 
   const carregar = useCallback(async () => {
@@ -104,34 +107,6 @@ export default function OrganizacoesPage() {
       setCriando(false);
     }
   }, [nome, carregar]);
-
-  const convidar = useCallback(
-    async (orgId: string) => {
-      setErro("");
-      setAviso("");
-      const email = membroEmail.trim();
-      if (!email.includes("@")) {
-        setErro("E-mail do convidado está incompleto.");
-        return;
-      }
-      try {
-        const r = await fetch("/api/organizacoes", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: orgId, membro: { email, papel: "membro" } }),
-        });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d?.error || `HTTP ${r.status}`);
-        setMembroEmail("");
-        setOrgDoConvite("");
-        setAviso(`${email} entrou na organização.`);
-        carregar();
-      } catch (e) {
-        setErro(e instanceof Error ? e.message : "não consegui convidar");
-      }
-    },
-    [membroEmail, carregar],
-  );
 
   const noTeto = Boolean(limite && limite.total !== null && limite.usadas >= limite.total);
   const sobra = limite && limite.total !== null ? Math.max(0, limite.total - limite.usadas) : null;
@@ -250,46 +225,13 @@ export default function OrganizacoesPage() {
               </ul>
 
               <div className="mt-auto pt-6">
-                {orgDoConvite === o.id ? (
-                  <div className="flex flex-col gap-2">
-                    <input
-                      value={membroEmail}
-                      onChange={(e) => setMembroEmail(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") convidar(o.id);
-                      }}
-                      placeholder="email@da-pessoa.com"
-                      className="w-full rounded-[12px] border border-dash-hair/10 bg-dash-bg/60 px-4 py-2.5 text-[12.5px] text-dash-fg outline-none placeholder:text-dash-muted/60 focus:border-dash-brand/50"
-                    />
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => convidar(o.id)}
-                        className="inline-flex flex-1 items-center justify-center rounded-full bg-dash-brand px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:brightness-110"
-                      >
-                        Adicionar
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOrgDoConvite("");
-                          setMembroEmail("");
-                        }}
-                        className="rounded-full px-3 py-2.5 text-[12.5px] text-dash-muted transition hover:text-dash-fg"
-                      >
-                        Cancelar
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setOrgDoConvite(o.id)}
-                    className="inline-flex w-full items-center justify-center rounded-full border border-dash-hair/15 px-5 py-2.5 text-[13px] font-semibold text-dash-fg transition hover:border-dash-brand/50"
-                  >
-                    Adicionar membro
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => setMembrosDe(o)}
+                  className="inline-flex w-full items-center justify-center rounded-full border border-dash-hair/15 px-5 py-2.5 text-[13px] font-semibold text-dash-fg transition hover:border-dash-brand/50"
+                >
+                  Ver membros
+                </button>
               </div>
             </section>
           ))}
@@ -312,6 +254,10 @@ export default function OrganizacoesPage() {
           </Link>
         </footer>
       </div>
+
+      {membrosDe && (
+        <PainelMembros org={{ id: membrosDe.id, nome: membrosDe.nome }} aoFechar={() => setMembrosDe(null)} />
+      )}
     </Shell>
   );
 }
