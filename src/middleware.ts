@@ -107,6 +107,11 @@ const PUBLIC_PATHS = [
   // Sem estas linhas o cron tomaria 401 e o descadastro seria uma promessa vazia.
   '/api/nutricao/rodar',
   '/api/nutricao/descadastrar',
+  // RÉGUA DO CICLO (02/12/2026): o mesmo cron do host chama estas duas. Cada uma
+  // confere `x-agendador-segredo` DENTRO da rota — abrir no middleware não abre
+  // nada para quem não tem o segredo.
+  '/api/ciclo/avisos/rodar',
+  '/api/ciclo/renovar-automatico/rodar',
   // O LINK do rodapé dos e-mails cai aqui. Público porque quem clica não tem
   // conta aberta; a página confere o token antes de desenhar o botão.
   '/descadastrar',
