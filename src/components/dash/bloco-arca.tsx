@@ -26,6 +26,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 
 const URL_MCP = "https://arca.miraitohope.com/mcp";
 
@@ -417,6 +418,23 @@ export default function BlocoArca({ onMudou }: { onMudou?: () => void }) {
         em {quando(estado?.criado_em)}. Este token é só desta conta: quem entra com outro login na Mirai recebe o
         token da própria organização.
       </p>
+
+      {/* ECONOMIA E AJUDA (dono, 02/12/2026: "lembra de colocar que ajuda a
+          economizar tokens"). Fica ANTES da revogação de propósito: quem lê
+          isso deve ler como informação, não como aviso de risco. A frase não
+          promete porcentagem; diz o mecanismo, que é o que se sustenta. */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-dash-hair/[0.10] pt-3">
+        <p className="max-w-[330px] text-[11.5px] leading-[1.5] text-dash-muted">
+          Conversa que começa do zero gasta contexto repetindo o que já foi dito. Ligada, a Arca traz o
+          trecho que importa em vez do acervo inteiro: menos token por resposta.
+        </p>
+        <Link
+          href="/dashboard/connect/guia"
+          className="shrink-0 rounded-full border border-dash-brandHi/30 px-3.5 py-1.5 text-[11.5px] font-medium text-dash-brandHi transition hover:bg-dash-brandHi/10"
+        >
+          Como conectar
+        </Link>
+      </div>
 
       {/* AÇÕES — revogar em dois passos; depois de revogar, gerar é explícito */}
       <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
