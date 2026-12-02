@@ -253,12 +253,15 @@ function UsoTokens({
      é o que o dono pediu (02/12/2026) — o anel não pode parecer corpo estranho
      ao lado dos limites da conta. Busca própria: se falhar, o card segue. */
   const [ciclo, setCiclo] = useState<ContaDoCiclo | null>(null);
+  const [checkout, setCheckout] = useState<{ url: string; nome: string; valor_reais: number; dias: number } | null>(null);
   useEffect(() => {
     let vivo = true;
     fetch("/api/meu-ciclo")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (vivo && d?.conta) setCiclo(d.conta as ContaDoCiclo);
+        if (!vivo) return;
+        if (d?.conta) setCiclo(d.conta as ContaDoCiclo);
+        if (d?.checkout) setCheckout(d.checkout);
       })
       .catch(() => {});
     return () => {
@@ -322,8 +325,13 @@ function UsoTokens({
                 {new Date(ciclo.fim).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}
               </p>
               {ciclo.estado === "aguardando_pagamento" && (
-                <a href="/planos" className="text-[10px] text-dash-brand underline">
-                  cadastrar pagamento
+                <a
+                  href={checkout?.url || "/planos"}
+                  target={checkout ? "_blank" : undefined}
+                  rel={checkout ? "noreferrer" : undefined}
+                  className="text-[10px] text-dash-brand underline"
+                >
+                  {checkout ? `pagar R$ ${checkout.valor_reais.toFixed(2).replace(".", ",")}` : "cadastrar pagamento"}
                 </a>
               )}
             </div>

@@ -17,6 +17,7 @@
 import { enviarEmail, correioConfigurado } from "@/lib/email";
 import { db } from "@/lib/auth";
 import { contaDe, cicloAtual, garantirTabelas, registrarAviso, avisoJaEnviado, type ContaDoCiclo } from "@/lib/ciclo";
+import { checkoutDoPlano } from "@/lib/planos-checkout";
 
 const APP = (process.env.APP_URL || "https://app.miraiassistant.com").replace(/\/+$/, "");
 
@@ -72,7 +73,13 @@ export const MARCOS: Record<Marco, { assunto: string; titulo: string; paragrafos
 function htmlDoAviso(marco: Marco, email: string, conta: ContaDoCiclo): string {
   const m = MARCOS[marco];
   const fim = conta.fim.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
-  const link = `${APP}/dashboard`;
+  const plano = checkoutDoPlano(conta.ciclo.plan_id);
+  // O botão leva ao checkout do PLANO do ciclo. Só cai na lista de planos quando
+  // aquele plano não tem link — nunca se inventa endereço de pagamento.
+  const link = plano ? plano.url : `${APP}/planos`;
+  const linhaDoPlano = plano
+    ? `Plano ${plano.nome} · R$ ${plano.valor_reais.toFixed(2).replace(".", ",")} por ${plano.dias} dias`
+    : "";
   const saida = `${APP}/descadastrar?e=${encodeURIComponent(email)}`;
 
   const paragrafos = m.paragrafos
@@ -98,6 +105,11 @@ function htmlDoAviso(marco: Marco, email: string, conta: ContaDoCiclo): string {
       <p style="margin:24px 0 0;">
         <a href="${link}" style="display:inline-block;background:${MARCA};color:#0A0A0B;text-decoration:none;font-family:Poppins,Arial,sans-serif;font-weight:600;font-size:14px;padding:13px 22px;border-radius:12px;">${m.botao}</a>
       </p>
+      ${
+        linhaDoPlano
+          ? `<p style="margin:12px 0 0;font-family:Poppins,Arial,sans-serif;font-size:12.5px;color:${CORPO};">${linhaDoPlano}</p>`
+          : ""
+      }
       <p style="margin:22px 0 0;font-family:Poppins,Arial,sans-serif;font-size:12px;line-height:1.6;color:${FRACO};">
         Você recebeu este e-mail porque tem uma conta no Mirai. O ciclo é seu: ${conta.dias} dias, começou em ${conta.inicio.toLocaleDateString("pt-BR")}.
       </p>

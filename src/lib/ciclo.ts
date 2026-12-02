@@ -101,11 +101,22 @@ export function garantirTabelas(): void {
   `);
 }
 
-/** Duração em dias a partir do id/nome do plano. Nome desconhecido = 30. */
+/** Duração em dias a partir do id/nome do plano. Nome desconhecido = 30.
+ *
+ * Aceita três pistas, na ordem: nome de intervalo conhecido (`bimestral` → 60),
+ * um número escrito no próprio id/nome (`mirai_60dias`, `plano-90-dias`), e o
+ * padrão de 30. O dono cria o plano que quiser no catálogo — se ele escrever a
+ * duração no nome, o ciclo obedece sem precisar de código novo.
+ */
 export function diasDoPlano(planId?: string | null): number {
   const bruto = String(planId || "").toLowerCase();
   for (const [chave, dias] of Object.entries(DIAS_POR_PLANO)) {
     if (bruto.includes(chave)) return dias;
+  }
+  const escrito = bruto.match(/(\d{1,3})\s*(d\b|dia|dias|day|days)/);
+  if (escrito) {
+    const n = Number(escrito[1]);
+    if (Number.isFinite(n) && n > 0 && n <= 3650) return n;
   }
   return DIAS_PADRAO;
 }

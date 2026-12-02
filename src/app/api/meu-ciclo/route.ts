@@ -11,6 +11,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserById, verifyToken } from "@/lib/auth";
 import { cicloAtual, contaDe, historico, marcarPagamentoPedido } from "@/lib/ciclo";
+import { checkoutDoPlano } from "@/lib/planos-checkout";
 
 export const dynamic = "force-dynamic";
 
@@ -51,12 +52,17 @@ export async function GET(req: NextRequest) {
   if (!tenantId) return NextResponse.json({ ok: true, ciclo: null, conta: null, motivo: "sem tenant" });
 
   const ciclo = cicloAtual(tenantId);
+  const checkout = checkoutDoPlano(ciclo?.plan_id);
   return NextResponse.json({
     ok: true,
     tenant_id: tenantId,
     ciclo,
     conta: ciclo ? contaDe(ciclo) : null,
     historico: ciclo ? historico(tenantId, 6) : [],
+    // onde pagar: o link do plano do ciclo; sem link, a lista de planos
+    checkout: checkout
+      ? { plan_id: checkout.plan_id, nome: checkout.nome, valor_reais: checkout.valor_reais, url: checkout.url, dias: checkout.dias }
+      : null,
   });
 }
 
