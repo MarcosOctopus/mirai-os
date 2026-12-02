@@ -131,10 +131,38 @@ export function marcoDevido(conta: ContaDoCiclo): Marco | null {
   return null;
 }
 
-/** O e-mail de quem responde pela organização: o dono do espaço. */
+/** O e-mail de quem responde pela organização: o dono do espaço.
+ *
+ * A chave do ciclo é o tenant do PLANO DE CONTROLE (`tnt_...`), que não existe em
+ * nenhuma coluna própria deste banco: ele vive dentro de `users.platform_config`
+ * (JSON). A primeira versão procurava por `organizations.slug` e `users.tenant_id`,
+ * que são outras chaves — resultado: todo aviso era pulado por "sem e-mail".
+ */
 function emailDoTenant(tenantId: string): string | null {
   try {
     const d = db();
+
+    // 1. o vínculo da conta guarda o tenant do plano de controle no JSON
+    const porVinculo = d
+      .prepare(
+        `SELECT email FROM users
+          WHERE platform_config LIKE ? AND email IS NOT NULL AND email <> ''
+          ORDER BY (role = 'owner') DESC, id ASC LIMIT 1`,
+      )
+      .get(`%"tenant_id":"${tenantId}"%`) as { email?: string } | undefined;
+    if (porVinculo?.email) return porVinculo.email;
+
+    // 2. tolerância a JSON com espaço depois dos dois-pontos
+    const porVinculoEspaco = d
+      .prepare(
+        `SELECT email FROM users
+          WHERE platform_config LIKE ? AND email IS NOT NULL AND email <> ''
+          ORDER BY (role = 'owner') DESC, id ASC LIMIT 1`,
+      )
+      .get(`%"tenant_id": "${tenantId}"%`) as { email?: string } | undefined;
+    if (porVinculoEspaco?.email) return porVinculoEspaco.email;
+
+    // 3. chaves antigas, quando o tenant coincidia com o slug ou com o id do usuário
     const porCliente = d
       .prepare(`SELECT cliente_email FROM organizations WHERE slug = ? LIMIT 1`)
       .get(tenantId) as { cliente_email?: string } | undefined;
@@ -143,15 +171,7 @@ function emailDoTenant(tenantId: string): string | null {
     const porTenant = d
       .prepare(`SELECT email FROM users WHERE tenant_id = ? ORDER BY (role = 'owner') DESC, id ASC LIMIT 1`)
       .get(tenantId) as { email?: string } | undefined;
-    if (porTenant?.email) return porTenant.email;
-
-    const porOrg = d
-      .prepare(
-        `SELECT m.email FROM memberships m JOIN organizations o ON o.id = m.org_id
-          WHERE o.slug = ? ORDER BY (m.papel IN ('dono','owner','admin')) DESC LIMIT 1`,
-      )
-      .get(tenantId) as { email?: string } | undefined;
-    return porOrg?.email || null;
+    return porTenant?.email || null;
   } catch {
     return null;
   }

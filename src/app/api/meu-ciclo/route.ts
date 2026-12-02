@@ -19,10 +19,25 @@ async function pessoaDaSessao(req: NextRequest) {
   if (!token) return null;
   const dados = (await verifyToken(token)) as { userId?: number; email?: string } | null;
   if (!dados?.userId) return null;
-  return getUserById(dados.userId) as { id: number; email: string; tenant_id?: string | null } | undefined;
+  return getUserById(dados.userId) as
+    | { id: number; email: string; tenant_id?: string | null; platform_config?: string | null }
+    | undefined;
 }
 
-function tenantDaPessoa(req: NextRequest, pessoa: { tenant_id?: string | null }): string {
+/**
+ * O tenant do ciclo é o do PLANO DE CONTROLE (`tnt_...`), que vive em
+ * `users.platform_config.mirai.tenant_id` desde o vínculo da conta. Antes esta
+ * função usava `users.tenant_id` (`mirai_usr_...`) e o slug da organização — nenhum
+ * dos dois é a chave do ciclo, e o anel simplesmente não aparecia para o cliente.
+ */
+function tenantDaPessoa(req: NextRequest, pessoa: { tenant_id?: string | null; platform_config?: string | null }): string {
+  try {
+    const cfg = pessoa.platform_config ? (JSON.parse(pessoa.platform_config) as Record<string, any>) : {};
+    const doPlano = String(cfg?.mirai?.tenant_id || "").trim();
+    if (doPlano) return doPlano;
+  } catch {
+    /* configuração corrompida não pode derrubar o card: cai no resto */
+  }
   const escopo = (req.cookies.get("mirai_escopo")?.value || "").trim();
   if (escopo && escopo !== "tudo" && !escopo.startsWith("pessoal-")) return escopo;
   return String(pessoa.tenant_id || "").trim();
