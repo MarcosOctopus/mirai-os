@@ -138,7 +138,13 @@ export default function PainelMembros({
       const r = await fetch("/api/organizacoes", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: org.id, membro: { email, cargo: novoCargo } }),
+        // Campo vazio NÃO manda `cargo`: sem isso, re-adicionar alguém que já
+        // está na organização LIMPARIA o cargo dele (vazio = limpar, por
+        // desenho da rota).
+        body: JSON.stringify({
+          id: org.id,
+          membro: { email, ...(novoCargo.trim() ? { cargo: novoCargo } : {}) },
+        }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d?.error || `HTTP ${r.status}`);

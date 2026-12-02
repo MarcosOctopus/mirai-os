@@ -177,19 +177,6 @@ export function membrosDaOrg(orgId: string): Membro[] {
   return r;
 }
 
-/** A CARGO de um vínculo. Vazio limpa o cargo (NULL), nunca apaga o vínculo. */
-export function definirCargo(orgId: string, email: string, cargo: string | null): void {
-  garantirColunaCargo();
-  const c = db();
-  const limpo = (cargo || "").trim().slice(0, 40) || null;
-  c.prepare("UPDATE memberships SET cargo = ? WHERE org_id = ? AND email = ?").run(
-    limpo,
-    orgId,
-    normaliza(email),
-  );
-  c.close();
-}
-
 /**
  * QUEM ESTÁ NUMA CARGO — é isto que transforma "compartilhar com o time de
  * design" em concessões de verdade. A expansão acontece AQUI, no app: o motor de
@@ -309,25 +296,34 @@ export function vincularEmail(
   email: string,
   orgId: string,
   papel = "membro",
+  /**
+   * `undefined` = NÃO MEXER no cargo (é o caso de quem só está garantindo o
+   * vínculo). `null` = LIMPAR. Texto = definir.
+   *
+   * 🔴 A diferença entre "não mandou" e "mandou vazio" tem de existir. A
+   * primeira versão disto usava `COALESCE(excluded.cargo, memberships.cargo)`
+   * para não apagar cargo por acidente — e com isso criar cargo virou uma porta
+   * de mão única: NÃO DAVA MAIS PARA LIMPAR um cargo. Achado pela prova de ponta
+   * a ponta em 02/12/2026, não por leitura de código.
+   */
   cargo?: string | null,
 ): void {
   garantirColunaCargo();
   const c = db();
-  // `COALESCE(excluded.cargo, memberships.cargo)`: re-adicionar alguém que já
-  // está na organização NÃO pode apagar o cargo que já estava lá. Sem isso, o
-  // caminho antigo (que não manda cargo) zeraria a função da pessoa em silêncio.
-  c.prepare(
-    `INSERT INTO memberships (email, org_id, papel, cargo, criada_em) VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT(email, org_id) DO UPDATE SET
-       papel = excluded.papel,
-       cargo = COALESCE(excluded.cargo, memberships.cargo)`,
-  ).run(
-    normaliza(email),
-    orgId,
-    papel,
-    (cargo || "").trim().slice(0, 40) || null,
-    new Date().toISOString(),
-  );
+  const agora = new Date().toISOString();
+  if (cargo === undefined) {
+    c.prepare(
+      `INSERT INTO memberships (email, org_id, papel, criada_em) VALUES (?, ?, ?, ?)
+       ON CONFLICT(email, org_id) DO UPDATE SET papel = excluded.papel`,
+    ).run(normaliza(email), orgId, papel, agora);
+  } else {
+    c.prepare(
+      `INSERT INTO memberships (email, org_id, papel, cargo, criada_em) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(email, org_id) DO UPDATE SET
+         papel = excluded.papel,
+         cargo = excluded.cargo`,
+    ).run(normaliza(email), orgId, papel, (cargo || "").trim().slice(0, 40) || null, agora);
+  }
   c.close();
 }
 
