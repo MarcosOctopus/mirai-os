@@ -1,0 +1,77 @@
+/**
+ * Meu ciclo — o que o cliente vê do próprio relógio.
+ *
+ * GET  → o ciclo do tenant da pessoa (com o mesmo cálculo do admin)
+ * POST → { acao: "pedir-pagamento" } quando o ciclo acabou e é hora de cadastrar o
+ *        meio de pagamento (marca o pedido para a renovação automática pegar)
+ *
+ * Escopo: se a pessoa está numa organização (`mirai_escopo` = slug), o ciclo é o da
+ * organização. No espaço pessoal, é o do tenant dela.
+ */
+import { NextRequest, NextResponse } from "next/server";
+import { getUserById, verifyToken } from "@/lib/auth";
+import { cicloAtual, contaDe, historico, marcarPagamentoPedido } from "@/lib/ciclo";
+
+export const dynamic = "force-dynamic";
+
+async function pessoaDaSessao(req: NextRequest) {
+  const token = req.cookies.get("token")?.value;
+  if (!token) return null;
+  const dados = (await verifyToken(token)) as { userId?: number; email?: string } | null;
+  if (!dados?.userId) return null;
+  return getUserById(dados.userId) as { id: number; email: string; tenant_id?: string | null } | undefined;
+}
+
+function tenantDaPessoa(req: NextRequest, pessoa: { tenant_id?: string | null }): string {
+  const escopo = (req.cookies.get("mirai_escopo")?.value || "").trim();
+  if (escopo && escopo !== "tudo" && !escopo.startsWith("pessoal-")) return escopo;
+  return String(pessoa.tenant_id || "").trim();
+}
+
+export async function GET(req: NextRequest) {
+  const pessoa = await pessoaDaSessao(req);
+  if (!pessoa) return NextResponse.json({ ok: false, erro: "não autenticado" }, { status: 401 });
+
+  const tenantId = tenantDaPessoa(req, pessoa);
+  if (!tenantId) return NextResponse.json({ ok: true, ciclo: null, conta: null, motivo: "sem tenant" });
+
+  const ciclo = cicloAtual(tenantId);
+  return NextResponse.json({
+    ok: true,
+    tenant_id: tenantId,
+    ciclo,
+    conta: ciclo ? contaDe(ciclo) : null,
+    historico: ciclo ? historico(tenantId, 6) : [],
+  });
+}
+
+export async function POST(req: NextRequest) {
+  const pessoa = await pessoaDaSessao(req);
+  if (!pessoa) return NextResponse.json({ ok: false, erro: "não autenticado" }, { status: 401 });
+
+  let corpo: Record<string, unknown> = {};
+  try {
+    corpo = (await req.json()) as Record<string, unknown>;
+  } catch {
+    corpo = {};
+  }
+  if (String(corpo?.acao || "") !== "pedir-pagamento") {
+    return NextResponse.json({ ok: false, erro: "ação desconhecida" }, { status: 400 });
+  }
+
+  const tenantId = tenantDaPessoa(req, pessoa);
+  const ciclo = cicloAtual(tenantId);
+  if (!ciclo) return NextResponse.json({ ok: false, erro: "sem ciclo aberto" }, { status: 404 });
+  if (contaDe(ciclo).estado !== "aguardando_pagamento") {
+    return NextResponse.json({ ok: false, erro: "o ciclo ainda está em andamento" }, { status: 409 });
+  }
+
+  marcarPagamentoPedido(ciclo.id);
+  return NextResponse.json({
+    ok: true,
+    pedido: true,
+    // a renovação automática pega a partir daqui; o endereço do checkout entra
+    // quando a assinatura no gateway for ligada
+    proximo_passo: "cadastrar meio de pagamento",
+  });
+}

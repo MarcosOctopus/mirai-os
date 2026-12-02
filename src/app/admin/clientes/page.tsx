@@ -18,6 +18,8 @@
  * ícones de traço, nunca emoji. */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import AnelCiclo from "@/components/dash/AnelCiclo";
+import type { ContaDoCiclo } from "@/lib/ciclo";
 import Shell from "@/components/dash/Shell";
 import JanelaCliente from "@/components/admin/JanelaCliente";
 import { Card, Secao, Selo, Vazio } from "@/components/dash/kit";
@@ -124,6 +126,8 @@ export default function ClientesPage() {
   const [nota, setNota] = useState("");
   const [aviso, setAviso] = useState("");
   const [ocupado, setOcupado] = useState("");
+  /** Ciclo de cada tenant, já calculado pelo servidor (fonte única do anel). */
+  const [ciclos, setCiclos] = useState<Record<string, ContaDoCiclo>>({});
 
   // form: novo cliente
   const [abrirNovoCliente, setAbrirNovoCliente] = useState(false);
@@ -150,10 +154,11 @@ export default function ClientesPage() {
   const carregar = useCallback(async () => {
     setCarregando(true);
     try {
-      const [rc, rp, rcap] = await Promise.all([
+      const [rc, rp, rcap, rcic] = await Promise.all([
         fetch("/api/admin/clientes"),
         fetch("/api/admin/planos?acao=planos"),
         fetch("/api/admin/planos?acao=capabilities"),
+        fetch("/api/admin/ciclos"),
       ]);
       if (rc.status === 403) throw new Error("Esta área é do dono da plataforma.");
       if (!rc.ok) throw new Error(`HTTP ${rc.status}`);
@@ -175,6 +180,10 @@ export default function ClientesPage() {
         // deixava o editor de plano sem nenhuma capacidade para marcar.
         const dcap = (await rcap.json()) as { capacidades?: Capacidade[]; capabilities?: Capacidade[] };
         setCapacidades(dcap.capacidades || dcap.capabilities || []);
+      }
+      if (rcic.ok) {
+        const dcic = (await rcic.json()) as { ciclos?: Record<string, ContaDoCiclo> };
+        setCiclos(dcic.ciclos || {});
       }
       setErro("");
     } catch (e) {
@@ -237,6 +246,33 @@ export default function ClientesPage() {
       }
     },
     [carregar],
+  );
+
+  const cicloAcao = useCallback(
+    async (tenantId: string, planId: string | null, acao: "abrir" | "renovar") => {
+      setErro("");
+      setNota("");
+      setOcupado(`ciclo:${tenantId}`);
+      try {
+        const res = await fetch("/api/admin/ciclos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ acao, tenant_id: tenantId, plan_id: planId }),
+        });
+        const d = (await res.json().catch(() => ({}))) as { erro?: string; detalhe?: string; conta?: ContaDoCiclo };
+        if (!res.ok || !d?.conta) throw new Error(d?.detalhe || d?.erro || `HTTP ${res.status}`);
+        setCiclos((antes) => ({ ...antes, [tenantId]: d.conta as ContaDoCiclo }));
+        setNota(
+          `Ciclo de ${tenantId}: ${d.conta.dias} dias, termina em ` +
+            `${new Date(d.conta.fim).toLocaleDateString("pt-BR")}.`,
+        );
+      } catch (e) {
+        setErro(e instanceof Error ? e.message : "não consegui abrir o ciclo");
+      } finally {
+        setOcupado("");
+      }
+    },
+    [],
   );
 
   const criarCliente = useCallback(async () => {
@@ -622,6 +658,51 @@ export default function ClientesPage() {
                                       ))}
                                     </p>
                                   </div>
+                                  {/* O ciclo: anel + ação. Mesmo cálculo que a tela do cliente vê. */}
+                                  {ciclos[org.tenant_id] ? (
+                                    <div className="flex shrink-0 items-center gap-2.5">
+                                      <AnelCiclo
+                                        pct={ciclos[org.tenant_id].pct}
+                                        restamDias={ciclos[org.tenant_id].restamDias}
+                                        estado={ciclos[org.tenant_id].estado}
+                                        tamanho={40}
+                                        rotulo={`${org.tenant_id}: ${ciclos[org.tenant_id].restamDias} de ${ciclos[org.tenant_id].dias} dias restantes`}
+                                      />
+                                      <div className="flex flex-col gap-0.5">
+                                        <span className="text-[10px] uppercase tracking-[0.14em] text-dash-dim">
+                                          Ciclo até{" "}
+                                          {new Date(ciclos[org.tenant_id].fim).toLocaleDateString("pt-BR", {
+                                            day: "2-digit",
+                                            month: "2-digit",
+                                          })}
+                                        </span>
+                                        <span className="public-sans text-[10.5px] text-dash-muted">
+                                          {ciclos[org.tenant_id].estado === "aguardando_pagamento"
+                                            ? "aguardando pagamento"
+                                            : `${ciclos[org.tenant_id].dias} dias · ${ciclos[org.tenant_id].pct}%`}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={() => void cicloAcao(org.tenant_id, org.plano, "renovar")}
+                                          disabled={ocupado === `ciclo:${org.tenant_id}`}
+                                          className="w-fit text-[10px] text-dash-brand transition hover:underline disabled:opacity-50"
+                                        >
+                                          renovar
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => void cicloAcao(org.tenant_id, org.plano, "abrir")}
+                                      disabled={ocupado === `ciclo:${org.tenant_id}`}
+                                      className="shrink-0 rounded-[10px] border border-dash-brand/40 px-3 py-1.5 text-[11px] text-dash-brand transition hover:bg-dash-brand/10 disabled:opacity-50"
+                                      title="Abre o ciclo de 30 dias (ou a duração do plano, se ele declarar)"
+                                    >
+                                      abrir ciclo
+                                    </button>
+                                  )}
+
                                   <label className="flex shrink-0 flex-col gap-1">
                                     <span className="text-[10px] uppercase tracking-[0.14em] text-dash-dim">
                                       Plano (à mão)

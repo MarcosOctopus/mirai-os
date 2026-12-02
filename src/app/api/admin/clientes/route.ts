@@ -413,5 +413,37 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  // ── CICLO DO CLIENTE (dono, 02/12/2026) ─────────────────────────────────
+  // Cliente posto À MÃO nasce com 30 dias de ciclo. Não é fatal: se o ciclo não
+  // abrir, o cliente existe do mesmo jeito — mas a tela avisa no log, porque plano
+  // sem prazo é promessa sem data.
+  if (r.status >= 200 && r.status < 300) {
+    try {
+      const tenantId = String(
+        (cru.tenant_id as string) ||
+          ((cru.organizacao as Record<string, unknown> | undefined)?.tenant_id as string) ||
+          "",
+      ).trim();
+      if (tenantId) {
+        const { abrirCiclo } = await import("@/lib/ciclo");
+        abrirCiclo({
+          tenantId,
+          dias: 30,
+          planId: plano || null,
+          origem: "manual",
+          criadoPor: "dono",
+          observacao: "cliente criado à mão",
+        });
+        console.log(
+          JSON.stringify({ evento: "ciclo.aberto", hora: new Date().toISOString(), tenant: tenantId, dias: 30 }),
+        );
+      } else {
+        console.warn("[ciclo] cliente criado sem tenant_id na resposta — ciclo não aberto");
+      }
+    } catch (e) {
+      console.warn("[ciclo] não abriu:", e instanceof Error ? e.message : e);
+    }
+  }
+
   return NextResponse.json(r.corpo as any, { status: r.status });
 }

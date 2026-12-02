@@ -84,6 +84,8 @@ import {
   type LinhaIntegracao,
   type LinhasDaConta,
 } from "@/lib/integracoes/estado-da-conta";
+import AnelCiclo from "@/components/dash/AnelCiclo";
+import type { ContaDoCiclo } from "@/lib/ciclo";
 import { A, ARTES_CARD, CardIntegracao, Figura, Logo } from "@/components/dash/integracao-cards";
 
 /* Quantos cartões o catálogo de integrações mostra DE CARA — mesmo número e
@@ -247,6 +249,23 @@ function UsoTokens({
 }) {
   const medido = Boolean(resumo?.medido) && (resumo?.tokens_total ?? 0) > 0;
 
+  /* O ciclo da pessoa mora no mesmo card, do mesmo tamanho que os outros números:
+     é o que o dono pediu (02/12/2026) — o anel não pode parecer corpo estranho
+     ao lado dos limites da conta. Busca própria: se falhar, o card segue. */
+  const [ciclo, setCiclo] = useState<ContaDoCiclo | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    fetch("/api/meu-ciclo")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (vivo && d?.conta) setCiclo(d.conta as ContaDoCiclo);
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, []);
+
   return (
     <section className="relative h-[240px] overflow-hidden rounded-[30px] border border-dash-hair/70 bg-dash-card text-dash-fg">
       {/* os blobs do saldo: eram roxos no template, agora o laranja da marca */}
@@ -291,9 +310,37 @@ function UsoTokens({
         ) : null}
       </div>
 
-      <div className="absolute bottom-[17px] right-5 flex -space-x-2">
-        <span className="h-[26px] w-[26px] rounded-full border border-dash-hair/50 bg-gradient-to-b from-white/40 to-transparent" />
-        <span className="h-[26px] w-[26px] rounded-full border border-dash-hair/50 bg-gradient-to-b from-white/40 to-transparent" />
+      {/* O ciclo no lugar dos dois círculos decorativos: dado de verdade no mesmo
+          lugar da decoração — e do mesmo jeito que o resto do card. */}
+      <div className="absolute bottom-[14px] right-5 flex items-center gap-2.5">
+        {ciclo ? (
+          <>
+            <div className="text-right">
+              <p className="text-[9px] uppercase tracking-[0.14em] text-dash-dim">ciclo</p>
+              <p className="public-sans text-[10px] text-dash-muted">
+                até{" "}
+                {new Date(ciclo.fim).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}
+              </p>
+              {ciclo.estado === "aguardando_pagamento" && (
+                <a href="/planos" className="text-[10px] text-dash-brand underline">
+                  cadastrar pagamento
+                </a>
+              )}
+            </div>
+            <AnelCiclo
+              pct={ciclo.pct}
+              restamDias={ciclo.restamDias}
+              estado={ciclo.estado}
+              tamanho={44}
+              rotulo={`${ciclo.restamDias} de ${ciclo.dias} dias restantes do ciclo`}
+            />
+          </>
+        ) : (
+          <>
+            <span className="h-[26px] w-[26px] rounded-full border border-dash-hair/50 bg-gradient-to-b from-white/40 to-transparent" />
+            <span className="h-[26px] w-[26px] rounded-full border border-dash-hair/50 bg-gradient-to-b from-white/40 to-transparent" />
+          </>
+        )}
       </div>
 
       {/* a tela nunca inventa número: quando não há medição, ela diz isso */}
