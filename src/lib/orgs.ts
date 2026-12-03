@@ -32,6 +32,9 @@ export const OWNER_EMAILS: string[] = [
   ...(process.env.MIRAI_OWNER_EMAIL || "").split(","),
   "marcospaulonascimentoguimaraes@gmail.com",
   "marcos@speach.studio",
+  // PATRICK (03/12/2026) — mesmas funcoes de admin do dono, a pedido dele.
+  // Tem de ficar IGUAL a lista do src/middleware.ts.
+  "patrickafb2020@gmail.com",
 ]
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);

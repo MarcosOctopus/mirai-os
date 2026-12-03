@@ -155,6 +155,13 @@ const OWNER_EMAILS = [
   ...(process.env.MIRAI_OWNER_EMAIL || '').split(','),
   'marcospaulonascimentoguimaraes@gmail.com',
   'marcos@speach.studio',
+  // PATRICK (03/12/2026) — pedido do dono: "as mesmas funcoes de admin que eu".
+  // TEM de estar AQUI, e nao so na variavel de ambiente: o middleware roda em Edge
+  // e o ambiente e congelado no BUILD. Medido hoje: com MIRAI_OWNER_EMAIL no
+  // .env.local e o app reiniciado, o token dele tomava 403 — a variavel nao chega
+  // neste runtime. Lista literal e o caminho confiavel, como o comentario acima ja
+  // avisava ("mantenha as duas iguais" com lib/orgs.ts).
+  'patrickafb2020@gmail.com',
 ]
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
